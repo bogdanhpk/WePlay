@@ -120,7 +120,15 @@
     lastSavedAt=now;var index=episodes.indexOf(runningEpisode),next=followingEpisode(index);
     options.onProgress({position:position,duration:isFinite(totalTime)&&totalTime>0?totalTime:0,season:runningEpisode.season,episode:runningEpisode.episode,sourceId:streamInfo&&streamInfo.versionId||options.sourceId,next:next&&{season:next.season,episode:next.episode},ended:!!ended});
   }
-  function playbackStarted(){if(!started){started=true;if(options&&options.onStarted)options.onStarted();loadAdditionalQuality(true);}else maybeUpgradeQuality(qualityLookups[qualityKey()],qualityKey());saveProgress(false);}
+  function playbackStarted(){
+    if(!started){
+      started=true;
+      if(options&&options.onStarted)options.onStarted();
+      loadAdditionalQuality(true);
+      if(titleLogoCleanup&&titleLogoCleanup.loadAfterStart)titleLogoCleanup.loadAfterStart();
+    }else maybeUpgradeQuality(qualityLookups[qualityKey()],qualityKey());
+    saveProgress(false);
+  }
   function completed(){if(runningEnded)return;var token=request;saveProgress(true,true);runningEnded=true;wantsPlay=false;pauseEngine();if(totalTime>0)currentTime=totalTime;tick(currentTime);if(token!==request)return;show(false);if(postplay)postplay.ended();}
   function creditsStart(episode){
     var ms=Number(episode.creditsStartMs||episode.credits_start_ms)||Number(episode.creditsStartSeconds||episode.credits_start_seconds)*1000;

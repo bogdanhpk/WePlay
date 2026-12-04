@@ -8,7 +8,7 @@ WePlay — приложение для просмотра фильмов, сер
 | --- | --- | --- | --- |
 | Samsung Tizen | Tizen 5.5 и новее | [Скачать WGT](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
 | LG webOS | webOS TV 5.0 и новее, Developer Mode | [Скачать IPK — 1.0.5](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.5_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
-| Android TV / Google TV | Android 8.0 и новее, Android System WebView | [Скачать APK — 1.0.60](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-AndroidTV-1.0.60.apk) | [Установка на Android TV](docs/INSTALL_ANDROID_TV.md) |
+| Android TV / Google TV | Android 8.0 и новее, Android System WebView | [Скачать APK — 1.0.61](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-AndroidTV-1.0.61.apk) | [Установка на Android TV](docs/INSTALL_ANDROID_TV.md) |
 
 [Контрольные суммы SHA256](downloads/SHA256SUMS.txt)
 
@@ -16,7 +16,7 @@ WePlay — приложение для просмотра фильмов, сер
 
 ## Возможности
 
-- Новогодний раздел на главной: восемь подборок, 57 фильмов и мультфильмов, веер карточек, снег и светящаяся гирлянда. В «Советском Новом годе» — 19 названий.
+- В новогоднем разделе восемь подборок и 57 фильмов и мультфильмов. Карточки висят на ветке и слегка покачиваются при перелистывании. У каждой свой сугроб и узор из инея.
 - Каталог фильмов, сериалов и мультфильмов, новинки и тематические подборки. В «Подборках» есть «2026 год» с фильмами, сериалами, мультфильмами и мультсериалами за 2026 год.
 - Объединение каталогов из нескольких источников с автоматическим подключением.
 - Поиск по всем подключённым источникам с экранной клавиатурой ЙЦУКЕН и QWERTY. Расширенный каталог дополняет обычную выдачу, включая одноимённые фильмы разных лет.

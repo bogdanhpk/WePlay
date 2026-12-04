@@ -65,7 +65,7 @@
     var keys=Object.keys(matches);
     return keys.length===1?image(matches[keys[0]].backdrop,'original'):'';
   }
-  function matchIndex(item,entries){
+  function matchIndex(item,entries,verifiedOnly){
     var fields=WePlayCatalogUnion.fields(item),kind=WePlayCatalogUnion.kind(item),year=(String(fields.year||'').match(/(?:19|20)\d{2}/)||[])[0]||'',ids=WePlayCatalogUnion.identifiers(item),names=[normal(item.title),normal(fields.original_title)].filter(Boolean);
     // Large public cover indexes must not be scanned again for every visible card.
     var lookup=indexLookups.get(entries);
@@ -73,7 +73,9 @@
       lookup={ids:Object.create(null),names:Object.create(null)};
       entries.forEach(function(entry){
         Object.keys(entry.ids||{}).forEach(function(key){var value=key+':'+entry.ids[key];(lookup.ids[value]||(lookup.ids[value]=[])).push(entry);});
-        entry.names.forEach(function(name){var key=entry.year+'|'+name;(lookup.names[key]||(lookup.names[key]=[])).push(entry);});
+        [entry.year].concat(entry.releaseAliases||[]).forEach(function(release){
+          entry.names.forEach(function(name){var key=release+'|'+name;(lookup.names[key]||(lookup.names[key]=[])).push(entry);});
+        });
       });
       indexLookups.set(entries,lookup);
     }
@@ -81,15 +83,16 @@
     function include(records){(records||[]).forEach(function(entry){if(candidates.indexOf(entry)<0)candidates.push(entry);});}
     Object.keys(ids).forEach(function(key){include(lookup.ids[key+':'+ids[key]]);});
     if(year)names.forEach(function(name){include(lookup.names[year+'|'+name]);});
-    var exact=[];
-    var found=candidates.filter(function(entry){
-      if(kind&&entry.kind!==kind||year&&entry.year!==year)return false;
+    var exact=[],sameYear=[],otherRelease=[];
+    candidates.forEach(function(entry){
+      if(verifiedOnly&&!(entry.art&&entry.art.tmdbAPI))return;
+      if(kind&&entry.kind!==kind||year&&entry.year!==year&&(entry.releaseAliases||[]).indexOf(year)<0)return;
       var other=entry.ids||{};
-      if(Object.keys(ids).some(function(key){return other[key]&&other[key]!==ids[key];}))return false;
-      if(Object.keys(ids).some(function(key){return other[key]===ids[key];})){exact.push(entry);return true;}
-      return !!year&&names.some(function(name){return entry.names.indexOf(name)>=0;});
+      if(Object.keys(ids).some(function(key){return other[key]&&other[key]!==ids[key];}))return;
+      if(Object.keys(ids).some(function(key){return other[key]===ids[key];})){exact.push(entry);return;}
+      if(year&&names.some(function(name){return entry.names.indexOf(name)>=0;}))(year===entry.year?sameYear:otherRelease).push(entry);
     });
-    if(exact.length)found=exact;
+    var found=exact.length?exact:sameYear.length?sameYear:otherRelease;
     var unique=Object.create(null);
     found.forEach(function(entry){unique[entry.kind+':'+(entry.tmdbId||entry.art.tmdbId)]=entry;});
     var keys=Object.keys(unique);
@@ -98,19 +101,27 @@
   function indexed(item){
     var index=window.WEPLAY_TMDB_INDEX;
     if(!index||index.schema!==1||!Array.isArray(index.entries))return null;
-    var entry=matchIndex(item,index.entries.filter(function(record){return record.art&&record.art.tmdbAPI;}));
+    var entry=matchIndex(item,index.entries,true);
     return entry?JSON.parse(JSON.stringify(entry.art)):null;
   }
-  function indexedPreviews(item){
+  function previewEntry(item){
     var index=window.WEPLAY_TMDB_INDEX;
-    if(!index||index.schema!==1||!Array.isArray(index.previews))return [];
-    var entry=matchIndex(item,index.previews);
-    return entry?entry.frames.map(function(frame){return image(frame,'original');}).filter(Boolean):[];
+    return index&&index.schema===1&&Array.isArray(index.previews)?matchIndex(item,index.previews):null;
+  }
+  function indexedPreviews(item){
+    var entry=previewEntry(item);
+    if(!entry)return[];
+    var frames=entry.frames.map(function(frame){return image(frame,'original');}).filter(Boolean);
+    var external=(entry.externalFrames||[]).filter(function(url){return /^https:\/\/(?:img-s\.domkino\.tv\/\d{4}-\d{2}-\d{2}\/[a-zA-Z0-9._-]+\.jpg|i\.ytimg\.com\/vi\/[a-zA-Z0-9_-]{11}\/maxresdefault\.jpg)$/.test(url);});
+    return frames.concat(external);
   }
   function indexedTitleLogos(item){
-    var index=window.WEPLAY_TMDB_INDEX;if(!index||index.schema!==1||!Array.isArray(index.previews))return[];
-    var entry=matchIndex(item,index.previews);if(!entry||!Array.isArray(entry.logoPaths))return[];
+    var entry=previewEntry(item);if(!entry||!Array.isArray(entry.logoPaths))return[];
     return rankTitleLogos(entry.logoPaths.filter(function(record){return Array.isArray(record)&&/^\/[a-zA-Z0-9]+\.(?:png|svg)$/.test(record[0]||'')&&[null,'ru','en'].indexOf(record[1])>=0;}).map(function(record){return {url:'https://image.tmdb.org/t/p/'+(/\.svg$/.test(record[0])?'original':'w500')+record[0],language:record[1]};}));
+  }
+  function indexedImdb(item){
+    var entry=previewEntry(item),id=entry&&entry.ids&&entry.ids.imdb;
+    return /^tt\d+$/.test(id||'')?id:'';
   }
   function artwork(item,refresh,options){
     function api(path,params){return request(path,params,options);}
@@ -170,5 +181,5 @@
       });
     });
   }
-  window.WePlayTMDB={available:available,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,indexedTitleLogos:indexedTitleLogos,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
+  window.WePlayTMDB={available:available,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,indexedTitleLogos:indexedTitleLogos,indexedImdb:indexedImdb,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
 }());

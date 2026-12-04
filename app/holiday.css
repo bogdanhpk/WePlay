@@ -1,5 +1,11 @@
-.holiday-section{margin:40px -80px 16px;padding:160px 112px 16px;background:transparent;position:relative;overflow:hidden;isolation:isolate}
-.holiday-ornaments{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0}
+.holiday-section{margin:40px -80px 16px;padding:24px 112px 16px;background:transparent;position:relative;overflow:hidden;isolation:isolate}
+.holiday-ornaments{position:absolute;top:144px;right:0;bottom:0;left:0;pointer-events:none;z-index:0}
+.holiday-card-hangers,.holiday-card-hangers svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible}
+.holiday-card-hangers{z-index:0}
+.holiday-card-cord-shadow{fill:none;stroke:#0c0907;stroke-width:5;stroke-opacity:.72;stroke-linecap:round}
+.holiday-card-cord{fill:none;stroke:#b9a17c;stroke-width:2.5;stroke-linecap:round}
+.holiday-card-cord-thread{fill:none;stroke:#f0dfbc;stroke-width:.8;stroke-dasharray:2 5;stroke-opacity:.8;stroke-linecap:round}
+.holiday-card-knot{fill:none;stroke:#d6bd91;stroke-width:2;stroke-linecap:round}
 .holiday-garland{position:absolute;top:0;left:0;right:0;height:112px;z-index:1}
 .holiday-garland>img{display:block;width:100%;height:112px}
 .holiday-bulb{position:absolute;width:6px;height:10px;margin-left:-3px;border-radius:50%;background:#ffe5af;box-shadow:inset 1px 0 2px #fff8e9,0 0 6px rgba(255,209,127,.8);transform:rotate(14deg)}
@@ -26,7 +32,7 @@
 .holiday-bauble-gold .holiday-bauble-light:before{box-shadow:0 0 24px rgba(213,184,131,.28)}
 .holiday-ambient-running .holiday-bauble,.holiday-ambient-running .holiday-bauble-light:before,.holiday-ambient-running .holiday-bulb:before,.holiday-ambient-running .holiday-festoon-light:before,.holiday-ambient-running .holiday-snow{animation-play-state:running}
 .playback-open .holiday-ornaments *,.playback-open .holiday-bauble-light:before,.playback-open .holiday-bulb:before,.playback-open .holiday-festoon-light:before{animation-play-state:paused!important}
-.view-home .holiday-heading{position:relative;z-index:1;margin:0 0 32px;align-items:flex-start}
+.view-home .holiday-heading{position:relative;z-index:1;margin:0 0 160px;align-items:flex-start}
 .holiday-heading-copy{margin:0 auto;text-align:center;padding:0 96px}
 .holiday-eyebrow{color:#d5b883;letter-spacing:2px;margin:0 0 8px}
 .holiday-heading h2{font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.5px}
@@ -35,23 +41,26 @@
 .holiday-heading .circle-button{background:#313131}
 .holiday-heading .circle-button:focus{background:#fff8e9;color:#131209}
 .holiday-heading .circle-button[aria-disabled=true]{opacity:.35}
-.home-rail.holiday-deck{position:relative;display:block;height:496px;overflow:visible;margin:0;padding:0;scroll-behavior:auto;perspective:1600px;perspective-origin:50% 60%}
-.holiday-card{position:absolute;left:50%;top:32px;width:352px;min-height:352px;margin-left:-176px;padding:24px 16px 16px;text-align:left;background:#272727;color:#fff8e9;border:1px solid rgba(255,248,233,.16);border-radius:24px;transform-origin:50% 80%;box-shadow:0 16px 32px rgba(0,0,0,.4);transition:background-color 180ms cubic-bezier(.2,0,0,1),color 180ms cubic-bezier(.2,0,0,1),border-color 180ms cubic-bezier(.2,0,0,1);outline:none;isolation:isolate}
+.home-rail.holiday-deck{position:relative;display:block;height:496px;overflow:visible;margin:0;padding:0;scroll-behavior:auto}
+.holiday-card{position:absolute;left:50%;top:32px;width:352px;height:400px;margin-left:-176px;padding:24px 16px 16px;text-align:left;background:#272727;color:#fff8e9;border:1px solid rgba(255,248,233,.16);border-radius:24px;transform-origin:50% var(--holiday-card-attachment);box-shadow:0 16px 32px rgba(0,0,0,.4);transition:background-color 180ms cubic-bezier(.2,0,0,1),color 180ms cubic-bezier(.2,0,0,1),border-color 180ms cubic-bezier(.2,0,0,1);outline:none;isolation:isolate}
 .holiday-card-tint{position:absolute;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;border-radius:inherit;overflow:hidden}
 .holiday-card-tint:before{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;background-image:var(--holiday-cover,none);background-size:cover;background-position:center;filter:blur(32px) saturate(1.3);opacity:0;transition:opacity 420ms cubic-bezier(.23,1,.32,1)}
 .holiday-card:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;border-radius:inherit;background:rgba(39,39,39,.76);transition:background-color 180ms cubic-bezier(.2,0,0,1)}
 .holiday-card.holiday-has-glow .holiday-card-tint:before{opacity:.58}
 .holiday-card.holiday-has-glow.holiday-selected .holiday-card-tint:before{opacity:.8}
 .holiday-card.holiday-selected:after{background:rgba(255,248,233,.88)}
-.holiday-card-snowcap{position:absolute;top:-24px;left:-8px;right:-8px;height:48px;z-index:2;pointer-events:none;background-position:center;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.24))}
-.holiday-card:nth-child(even) .holiday-card-snowcap{transform:scaleX(-1)}
-.holiday-card:nth-child(3n) .holiday-card-snowcap{top:-20px;height:44px}
+.holiday-card-snowcap{position:absolute;top:-48px;left:-8px;right:-8px;height:66px;z-index:2;pointer-events:none;background-image:var(--holiday-snowcap-art);background-size:200% 400%;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.24))}
 .holiday-card-art{position:relative;width:100%;height:176px;border-radius:12px;overflow:hidden;background:#1f1f1f}
-.holiday-card-art img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1);transition:transform 420ms cubic-bezier(.23,1,.32,1)}
-.holiday-selected .holiday-card-art img{transform:scale(1.055)}
-.holiday-card-body{padding:16px 8px 8px}
+.holiday-card-art img{width:100%;height:100%;display:block;object-fit:cover}
+.holiday-card-frost{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden;opacity:.68}
+.holiday-card-frost:before,.holiday-card-frost:after{content:""}
+.holiday-card-frost:before,.holiday-card-frost:after,.holiday-card-frost-center{position:absolute;background-image:var(--holiday-frost-art);background-size:300% 100%;background-repeat:no-repeat}
+.holiday-card-frost:before{top:0;left:0;width:128px;height:116px;background-position:0 0}
+.holiday-card-frost:after{right:0;bottom:0;width:104px;height:76px;background-position:100% 0;opacity:.78}
+.holiday-card-frost-center{left:50%;top:48%;width:144px;height:72px;margin:-36px 0 0 -72px;background-position:50% 0;opacity:.34}
+.holiday-card-body{position:relative;z-index:2;padding:16px 8px 8px}
 .holiday-card-label{display:block;color:#bcbcbc;font-size:14px;line-height:20px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
-.holiday-card h3{margin:0;font-size:24px;line-height:32px;font-weight:600;white-space:normal}
+.holiday-card h3{margin:0;min-height:64px;font-size:24px;line-height:32px;font-weight:600;white-space:normal}
 .holiday-card p{margin:8px 0 0;font-size:16px;line-height:24px;color:#bcbcbc;min-height:48px}
 .holiday-card.holiday-selected{background:#fff8e9;color:#131209;border-color:rgba(255,248,233,.8)}
 .holiday-selected .holiday-card-label,.holiday-selected p{color:#625d52}
@@ -66,4 +75,4 @@
 @keyframes holiday-garland-glow{0%,100%{opacity:.28}50%{opacity:.8}}
 @keyframes holiday-festoon-glow{0%,100%{opacity:.38}50%{opacity:1}}
 @keyframes holiday-snowfall{0%{opacity:0;transform:translate3d(0,-24px,0) rotate(0)}8%,85%{opacity:var(--holiday-snow-opacity,.35)}100%{opacity:0;transform:translate3d(var(--holiday-snow-drift,24px),880px,0) rotate(110deg)}}
-@media(prefers-reduced-motion:reduce){.holiday-card,.holiday-card-tint:before,.holiday-card:after,.holiday-card-art img{transition:none}.holiday-selected .holiday-card-art img{transform:none}.holiday-ornaments *,.holiday-bauble-light:before,.holiday-bulb:before,.holiday-festoon-light:before{animation:none!important}.holiday-snowfall{display:none}}
+@media(prefers-reduced-motion:reduce){.holiday-card,.holiday-card-tint:before,.holiday-card:after{transition:none}.holiday-ornaments *,.holiday-bauble-light:before,.holiday-bulb:before,.holiday-festoon-light:before{animation:none!important}.holiday-snowfall{display:none}}

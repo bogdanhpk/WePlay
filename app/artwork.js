@@ -148,7 +148,7 @@
     if(compact&&/^https:\/\/st\.kp\.yandex\.net\/images\/(?:film_big\/|film_iphone\/iphone\d+_)\d+\.jpg$/.test(target))target=target.replace(/\/(?:film_big\/|film_iphone\/iphone\d+_)(\d+)\.jpg$/,'/film_iphone/iphone360_$1.jpg');
     var relay='https://wsrv.nl/?url='+encodeURIComponent(target)+'&output=jpg&q='+(compact?82:90)+'&w='+size.width+'&fit=inside&we',isTV=!!(window.WePlayTV&&/^(?:tizen|android)$/.test(WePlayTV.name))||/Tizen|Android/i.test(navigator.userAgent),remote=/^https:\/\/(?:image\.tmdb\.org|media\.themoviedb\.org|images\.metahub\.space)/.test(target);
     var compactPublicFrame=role==='wide'&&!sized&&/^https?:\/\/[^/?#@\s]+\/[^?#\s]+$/.test(target);
-    var directFrame=/^https:\/\/(?:images\.restream-media\.net|images\.metahub\.space)\//.test(target);
+    var directFrame=/^https:\/\/(?:images\.restream-media\.net|images\.metahub\.space|img-s\.domkino\.tv|i\.ytimg\.com)\//.test(target);
     var urls=!directFrame&&(isTV&&remote||compactPublicFrame)?[relay,target]:[target,relay];
     if(compact&&target!==raw)urls.push(raw);
     return urls;
@@ -172,12 +172,15 @@
   function loadImage(url,priority,timeout,guard,crossOrigin){
     var retained=decoded.filter(function(entry){return entry.url===url;})[0];if(retained){decoded.splice(decoded.indexOf(retained),1);decoded.push(retained);return Promise.resolve(retained);}
     if(imagePending[url])return imagePending[url];
-    imagePending[url]=new Promise(function(resolve,reject){imageQueue.push({resolve:resolve,reject:reject,priority:Number(priority)||0,order:imageOrder++,run:function(){return WePlayNetwork.run(function(signal){if(guard&&!guard())return Promise.reject(new Error('Image temporarily unavailable'));return new Promise(function(done,fail){var image=new Image(),finished=false,timer=setTimeout(function(){finish(false);},timeout||8000);
+    imagePending[url]=new Promise(function(resolve,reject){imageQueue.push({resolve:resolve,reject:reject,priority:Number(priority)||0,order:imageOrder++,run:function(){return WePlayNetwork.run(function(signal){if(guard&&!guard())return Promise.reject(new Error('Image temporarily unavailable'));return readImage(url,signal,timeout,crossOrigin);});}});imageQueue.sort(function(a,b){return b.priority-a.priority||a.order-b.order;});pumpImages();}).finally(function(){delete imagePending[url];});
+    return imagePending[url];
+  }
+  function readImage(url,signal,timeout,crossOrigin){
+    return new Promise(function(done,fail){var image=new Image(),finished=false,timer=setTimeout(function(){finish(false);},timeout||8000);
       function finish(ok){if(finished)return;finished=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);image.onload=null;image.onerror=null;if(!ok){image.removeAttribute('src');fail(new Error('Image unavailable'));return;}var value={url:url,width:image.naturalWidth,height:image.naturalHeight,image:image};decoded.push(value);while(decoded.length>8)decoded.shift();done(value);}
       function cancel(){finish(false);}signal.addEventListener('abort',cancel);
       image.onload=function(){validPoster(url,image).then(function(valid){if(!valid){finish(false);return;}if(image.decode)image.decode().then(function(){finish(true);},function(){finish(!!image.naturalWidth);});else finish(true);},function(){finish(false);});};image.onerror=function(){finish(false);};if(crossOrigin)image.crossOrigin='anonymous';image.src=url;
-    });});}});imageQueue.sort(function(a,b){return b.priority-a.priority||a.order-b.order;});pumpImages();}).finally(function(){delete imagePending[url];});
-    return imagePending[url];
+    });
   }
   function firstImage(urls,role,strict,options){var at=0;options=options||{};function next(){if(at>=urls.length)return Promise.resolve(null);return loadImage(urls[at++],options.priority===undefined?(role==='hero'?2:role==='person'?1:0):options.priority,options.timeout,options.guard).then(function(value){if(strict&&!sufficient(value,role)){if(options.alternative)options.alternative(value);return next();}return value;},next);}return next();}
   function sourceImages(item,fields){
@@ -341,9 +344,14 @@
     }
     function alternatives(item){
       var tasks=[];
-      if(!entry.alternateBackdropTask)entry.alternateBackdropTask=metadataTask('cinemeta-backdrop:'+entry.key,function(){
-        return !refresh&&entry.metadata&&entry.metadata.source==='Cinemeta'?null:cinemeta(item,entry.metadata);
-      },false).catch(function(){return null;});
+      var metadata=entry.metadata,fields=WePlayCatalogUnion.fields(item),id=WePlayCatalogUnion.identifiers(item).imdb||metadata&&metadata.imdbId;
+      var lookup=id||normal(fields.original_title||metadata&&metadata.lookupTitle||item.title);
+      if(!entry.alternateBackdropTask||entry.alternateBackdropLookup!==lookup){
+        entry.alternateBackdropLookup=lookup;
+        entry.alternateBackdropTask=metadataTask('cinemeta-backdrop:'+entry.key,function(){
+          return metadata&&metadata.source==='Cinemeta'?metadata:cinemeta(item,metadata);
+        },false).catch(function(){return null;});
+      }
       tasks.push(entry.alternateBackdropTask.then(function(data){return data?landscape(data.backgrounds,'Cinemeta'):null;}));
       if(WePlayCatalogUnion.kind(item)==='series'){
         if(!entry.mazeBackdropTask)entry.mazeBackdropTask=tvmaze(item,entry.metadata,refresh);
@@ -358,7 +366,7 @@
     function otherSources(){
       return shared().then(function(value){return value||listed();}).then(function(value){
         if(value)return value;
-        var pending=[imdbBackdrop(entry.item),entry.metadataTask.then(function(){return firstAvailable([listed(),imdbBackdrop(entry.item)]);}),catalog(entry.item),entry.ready.then(function(){
+        var pending=[imdbBackdrop(entry.item),entry.metadataTask.then(function(){return firstAvailable([listed(),imdbBackdrop(entry.item)]);}),catalog(entry.item),alternatives(entry.item),entry.ready.then(function(){
           return backdropDetails(entry,refresh).then(function(full){
             return firstAvailable([russian(domesticRecords(full)),listed(),catalog(full),imdbBackdrop(full),alternatives(full)]);
           });
@@ -403,7 +411,8 @@
   function asset(item,role,priority){return resourceAsset(resourceFor(item,priority),role);}
   function titleCandidates(entry){
     function logos(data){return data?(data.titleLogoCandidates||[]).concat(data.titleLogos||[]):[];}
-    var domestic=window.WePlayRussianArtwork?WePlayRussianArtwork.find(identity(entry.item)).map(function(record){return{url:record.titleLogo,language:'ru'};}):[],packaged=WePlayTMDB.indexed(entry.item),imdb=entry.identity.ids.imdb||entry.metadata&&entry.metadata.imdbId||packaged&&packaged.imdbId;
+    var domestic=window.WePlayRussianArtwork?WePlayRussianArtwork.find(identity(entry.item)).map(function(record){return{url:record.titleLogo,language:'ru'};}):[],packaged=WePlayTMDB.indexed(entry.item);
+    var imdb=entry.identity.ids.imdb||entry.metadata&&entry.metadata.imdbId||packaged&&packaged.imdbId||WePlayTMDB.indexedImdb(entry.item);
     var fallback=/^tt\d+$/.test(imdb||'')?[{url:'https://images.metahub.space/logo/medium/'+imdb+'/img',language:null}]:[];
     return WePlayTMDB.rankTitleLogos(domestic.concat(logos(packaged),WePlayTMDB.indexedTitleLogos(entry.item),logos(entry.metadata),fallback));
   }
@@ -435,10 +444,10 @@
     var relay='https://wsrv.nl/?url='+encodeURIComponent(raw)+'&output=png&w=960&h=512&fit=inside&we';
     return[relay,raw];
   }
-  function normalizeTitle(frame){
-    if(frame.titleFrame)return frame.titleFrame;
+  function normalizeTitle(frame,options){
+    if(!options&&frame.titleFrame)return frame.titleFrame;
     if(frame.width*frame.height>1048576)return Promise.resolve(frame);
-    frame.titleFrame=WePlayNetwork.run(function(){return new Promise(function(resolve){
+    var task=WePlayNetwork.run(function(){return new Promise(function(resolve){
       var canvas=document.createElement('canvas'),context,output;
       try{
         canvas.width=frame.width;canvas.height=frame.height;context=canvas.getContext('2d');context.drawImage(frame.image,0,0);
@@ -453,13 +462,29 @@
         var timer=setTimeout(function(){finish(image.complete&&image.naturalWidth>0);},1500);
         image.onload=function(){finish(true);};image.onerror=function(){finish(false);};image.src=data;if(image.complete&&image.naturalWidth)finish(true);
       }catch(ignore){canvas.width=canvas.height=0;if(output)output.width=output.height=0;resolve(frame);}
-    });});return frame.titleFrame;
+    });},options);
+    if(!options)frame.titleFrame=task;
+    return task;
   }
-  function tryTitle(entry,candidates){
+  function tryTitle(entry,candidates,playback){
     return candidates.reduce(function(previous,candidate){return previous.then(function(value){
       if(value)return value;
       var urls=titleImageURLs(candidate.url),at=0,uncrossed=false;
-      function next(){var url,cors;if(at<urls.length){url=urls[at++];cors=/^https:\/\/(?:wsrv\.nl|image\.tmdb\.org|media\.themoviedb\.org|images\.metahub\.space)\//.test(url);}else if(!uncrossed&&urls.length>1){uncrossed=true;url=candidate.url;cors=false;}else return Promise.resolve(null);return loadImage(url,3,8000,function(){return titleVisible(entry);},cors).then(function(image){return image.width>=120&&image.height>=16&&image.width/image.height>=.55?normalizeTitle(image).then(function(normalized){return normalized?{url:candidate.url,language:candidate.language,image:normalized.image}:next();}):next();},next);}
+      function next(){
+        if(playback&&(playback.signal.aborted||Date.now()>=playback.deadline))return Promise.resolve(null);
+        var url,cors;
+        if(at<urls.length){url=urls[at++];cors=/^https:\/\/(?:wsrv\.nl|image\.tmdb\.org|media\.themoviedb\.org|images\.metahub\.space)\//.test(url);}
+        else if(!uncrossed&&urls.length>1){uncrossed=true;url=candidate.url;cors=false;}
+        else return Promise.resolve(null);
+        var frame=playback?WePlayNetwork.run(function(signal){
+          var retained=decoded.filter(function(image){return image.url===url;})[0];
+          return retained||readImage(url,signal,Math.min(1400,Math.max(1,playback.deadline-Date.now())),cors);
+        },playback):loadImage(url,3,8000,function(){return titleVisible(entry);},cors);
+        return frame.then(function(image){
+          if(image.width<120||image.height<16||image.width/image.height<.55)return next();
+          return normalizeTitle(image,playback).then(function(normalized){return normalized?{url:candidate.url,language:candidate.language,image:normalized.image}:next();});
+        },next);
+      }
       return next();
     });},Promise.resolve(null));
   }
@@ -528,8 +553,7 @@
     titleTask(entry).then(function(original){binding.show(entry.titleLogo||original);});
   }
   function attachPlayerTitle(heading,item){
-    var entry=resources.filter(function(record){return sameResource(record,item);})[0],label=heading.textContent;
-    if(!entry)return function(){};
+    var entry=resourceFor(item,true),label=heading.textContent,request=null;
     var binding=bindTitle(entry,heading,function(original){
       if(!original||!original.complete||!original.naturalWidth||heading.firstElementChild===original)return;
       // Keep the decoded image: changing its parent never revalidates the URL.
@@ -538,7 +562,16 @@
     });
     if(entry.titleLogo)binding.show(entry.titleLogo);
     else if(entry.titleLogoTask)entry.titleLogoTask.then(function(original){binding.show(entry.titleLogo||original);},function(){});
-    return binding.cleanup;
+    function cleanup(){if(request)request.abort();binding.cleanup();}
+    cleanup.loadAfterStart=function(){
+      if(request||entry.titleLogo||!heading.isConnected)return;
+      var candidates=titleCandidates(entry);if(!candidates.length)return;
+      request=new AbortController();
+      var options={media:true,signal:request.signal,deadline:Date.now()+4500};
+      // Reuse a decoded logo if present. A cold player gets one short, visible asset job after video starts.
+      tryTitle(entry,candidates,options).then(function(choice){if(!options.signal.aborted)publishTitle(entry,choice);}).catch(function(){});
+    };
+    return cleanup;
   }
   function resumeTitles(){resources.forEach(function(entry){if(WePlayNetwork.isPlayback()||document.hidden)stopTitleRetry(entry);else{if(entry.titleLogo&&entry.titleLogoBindings)entry.titleLogoBindings.forEach(function(show){show(entry.titleLogo);});scheduleTitle(entry,true);}});}
   window.addEventListener('weplay:playback',resumeTitles);window.addEventListener('online',resumeTitles);document.addEventListener('visibilitychange',resumeTitles);

@@ -70,6 +70,8 @@ async function main() {
       row.frames = [...new Set([...old.frames, frame])].slice(0, 4);
       if (Array.isArray(old.logoPaths)) row.logoPaths = old.logoPaths;
       if (Number.isFinite(old.logosCheckedAt)) row.logosCheckedAt = old.logosCheckedAt;
+      if (Array.isArray(old.releaseAliases)) row.releaseAliases = old.releaseAliases;
+      if (Array.isArray(old.externalFrames)) row.externalFrames = old.externalFrames;
     }
     rows.set(key, row);
   }

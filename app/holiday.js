@@ -13,7 +13,7 @@
     {id:'christmas',title:'Рождественские истории',caption:'Чудеса, в которые хочется верить',cover:'polar',tone:'green',films:['polar','carol','klaus','chronicles','arthur','grinch2000','elf','family','nightmare']},
     {id:'comedy',title:'Новогодние комедии',caption:'Ещё больше поводов улыбнуться',cover:'daddy2',tone:'red',films:['daddy1','daddy2','vacation','kranks','deck','survive','four','coopers']}
   ];
-  // Start with a full hand around the main seasonal shelf, rather than an empty left edge.
+  // Start with the main seasonal shelf at the front of the stack.
   groups=[groups[3],groups[4],groups[0],groups[1],groups[2],groups[5],groups[6],groups[7]];
   function group(id){return groups.filter(function(value){return value.id===id;})[0]||null;}
   function item(key){
@@ -31,8 +31,12 @@
   function create(options){
     var el=options.element,button=options.button,icon=options.icon;
     var section=el('section','home-section holiday-section');section.setAttribute('aria-labelledby','holiday-heading');
+    var attachmentOffset=16;
+    section.style.setProperty('--holiday-card-attachment',attachmentOffset+'px');
     var ornaments=el('div','holiday-ornaments');ornaments.setAttribute('aria-hidden','true');
     function assetUrl(name){return window.WePlayRuntime?WePlayRuntime.asset(name):name;}
+    section.style.setProperty('--holiday-snowcap-art','url('+JSON.stringify(assetUrl('assets/holiday-card-snow-atlas.webp'))+')');
+    section.style.setProperty('--holiday-frost-art','url('+JSON.stringify(assetUrl('assets/holiday-card-frost.webp'))+')');
     // Match the irregular branch and winding cable in holiday-garland.svg.
     function branchY(x){return 52+12*Math.sin(x/310+.45)+6*Math.sin(x/123+1.6)+2.5*Math.sin(x/51);}
     var garland=el('div','holiday-garland'),branch=el('img');branch.alt='';branch.draggable=false;branch.src=assetUrl('assets/holiday-garland.svg');garland.appendChild(branch);
@@ -68,6 +72,8 @@
       toy.src=assetUrl('assets/holiday-ornament-'+value.tone+'.svg');
       light.style.animationDelay=(-index*1.3)+'s';light.appendChild(toy);bauble.appendChild(light);ornaments.appendChild(bauble);
     });
+    var hangers=el('div','holiday-card-hangers'),svgNS='http://www.w3.org/2000/svg',hangerSvg=document.createElementNS(svgNS,'svg');
+    hangerSvg.setAttribute('preserveAspectRatio','none');hangers.appendChild(hangerSvg);ornaments.insertBefore(hangers,garland);
     section.appendChild(ornaments);
     var heading=el('div','section-heading holiday-heading'),copy=el('div','holiday-heading-copy');
     copy.appendChild(el('p','eyebrow holiday-eyebrow','Кино под ёлкой'));
@@ -75,8 +81,25 @@
     copy.appendChild(el('p','holiday-subtitle','Выберите настроение. Всё остальное подождёт.'));heading.appendChild(copy);
     var controls=el('div','rail-controls'),rail=el('div','home-rail holiday-deck');rail.id='home-rail-holiday';rail.setAttribute('data-focus-grid','0');rail.setAttribute('aria-label','Новогодние подборки');rail.setAttribute('aria-roledescription','карусель');
     rail._viewportTarget=section;
-    var cards=[],arrows=[],position=2,velocity=0,target=2,frame=0,lastFrame=0,disposed=false,observer=null,artworkObserver=null,intersecting=false;
+    var cards=[],cords=[],arrows=[],position=2,velocity=0,target=2,frame=0,lastFrame=0,measureFrame=0,geometry=null,disposed=false,observer=null,artworkObserver=null,intersecting=false;
+    var sway=0,swayVelocity=0;
     var reduced=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+    function cordPath(className){var path=document.createElementNS(svgNS,'path');path.setAttribute('class',className);hangerSvg.appendChild(path);return path;}
+    function measureHangers(){
+      measureFrame=0;if(disposed||!section.isConnected)return;
+      geometry={width:section.offsetWidth,height:ornaments.offsetHeight,left:rail.offsetLeft,top:rail.offsetTop-ornaments.offsetTop,deckWidth:rail.offsetWidth,cards:cards.map(function(card){return{top:card.offsetTop};})};
+      hangerSvg.setAttribute('viewBox','0 0 '+geometry.width+' '+geometry.height);render();
+    }
+    function resizeHangers(){if(!disposed&&!measureFrame)measureFrame=requestAnimationFrame(measureHangers);}
+    function renderCord(at,x){
+      // Share the card's exact pose, so neither end detaches during a redirected spring.
+      var measured=geometry||{width:1920,left:112,top:144,deckWidth:1696},card=measured.cards&&measured.cards[at]||{top:32};
+      var center=measured.left+measured.deckWidth/2+x,endX=center,endY=measured.top+card.top+attachmentOffset;
+      var startY=branchY(center/measured.width*1760)+8,length=Math.max(0,endY-startY);
+      var path='M'+center.toFixed(2)+' '+startY.toFixed(2)+'C'+center.toFixed(2)+' '+(startY+length*.4).toFixed(2)+' '+endX.toFixed(2)+' '+(endY-length*.32).toFixed(2)+' '+endX.toFixed(2)+' '+endY.toFixed(2);
+      var cord=cords[at];[cord.shadow,cord.rope,cord.thread].forEach(function(part){part.setAttribute('d',path);});
+      cord.knot.setAttribute('d','M'+(center-4).toFixed(2)+' '+(startY+1).toFixed(2)+'C'+(center-9).toFixed(2)+' '+(startY-20).toFixed(2)+' '+(center+8).toFixed(2)+' '+(startY-20).toFixed(2)+' '+(center+4).toFixed(2)+' '+(startY+1).toFixed(2));
+    }
     function syncGlow(image){
       if(disposed||!image||!image.parentNode||!image.parentNode.classList.contains('holiday-card-art')||image.getAttribute('data-artwork-ready')!=='true'||!image.complete||!image.naturalWidth)return;
       var card=image.parentNode.parentNode,url=image.currentSrc||image.src;if(!url||card._holidayGlow===url)return;
@@ -86,25 +109,34 @@
     function artworkLoaded(event){syncGlow(event.target);}
     function render(){
       cards.forEach(function(card,at){
-        var distance=at-position,selected=at===target,absolute=Math.abs(distance);
-        // Keep the entire hand visible: distant cards tuck together at either edge.
-        var clamped=(distance<0?-1:1)*(absolute<=2?absolute:2+(absolute-2)*.075);
-        // Even a long burst of remote keys keeps the latest focused card inside the hand.
-        if(selected)clamped=Math.max(-2,Math.min(2,clamped));
-        var depth=Math.abs(clamped),lift=14*Math.pow(Math.max(0,1-depth),2),scale=1-Math.min(depth,2)*.035+lift/14*.025;
-        card.style.transform='translateX('+(clamped*296).toFixed(2)+'px) translateY('+(depth*24-lift).toFixed(2)+'px) rotate('+(clamped*7).toFixed(2)+'deg) rotateY('+(-clamped*3.5).toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
-        card.style.zIndex=String(selected?20:10-Math.round(absolute));
+        var distance=at-position;
+        var steps=Math.abs(distance);
+        // Show more of the neighbors and tuck distant cards behind them.
+        var offset=Math.min(steps,1)*192+Math.max(0,steps-1)*88;
+        var x=distance<0?-offset:offset;
+        var tilt=(sway*(.64+.36*Math.max(0,1-steps))).toFixed(2);
+        card.style.transform='translateX('+x.toFixed(2)+'px)'+(Number(tilt)?' rotate('+tilt+'deg)':'');
+        card.style.zIndex=String(cards.length-Math.abs(at-target));
+        renderCord(at,x);
       });
     }
     function cancelMotion(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;}
-    function settle(){cancelMotion();position=target;velocity=0;render();}
+    function settle(){cancelMotion();position=target;velocity=0;sway=0;swayVelocity=0;render();}
     function tick(time){
       frame=0;if(disposed||!section.isConnected)return;
       if(document.hidden||reduced&&reduced.matches){settle();return;}
       var remaining=lastFrame?Math.min(.04,Math.max(0,(time-lastFrame)/1000)):1/60;lastFrame=time;
-      // One spring retains its position and velocity when a new selection redirects it.
-      while(remaining>0){var dt=Math.min(remaining,1/120);velocity+=((target-position)*260-velocity*32)*dt;position+=velocity*dt;remaining-=dt;}
-      if(Math.abs(target-position)<.0008&&Math.abs(velocity)<.008){settle();return;}
+      while(remaining>0){
+        var dt=Math.min(remaining,1/120);
+        velocity+=((target-position)*260-velocity*32)*dt;
+        position+=velocity*dt;
+        // The card lags behind its moving hook, then swings back as the row slows.
+        var lean=Math.max(-3,Math.min(3,-velocity*.55));
+        swayVelocity+=((lean-sway)*150-swayVelocity*14)*dt;
+        sway+=swayVelocity*dt;
+        remaining-=dt;
+      }
+      if(Math.abs(target-position)<.0008&&Math.abs(velocity)<.008&&Math.abs(sway)<.035&&Math.abs(swayVelocity)<.25){settle();return;}
       render();frame=requestAnimationFrame(tick);
     }
     function paint(index,immediate){
@@ -129,23 +161,30 @@
       var label=direction<0?'Предыдущая новогодняя подборка':'Следующая новогодняя подборка';
       var arrow=button('','circle-button rail-arrow',function(){rail._page(direction);},direction<0?'holiday-prev':'holiday-next');arrow.appendChild(icon(direction<0?'caret-left':'caret-right'));arrow.setAttribute('aria-label',label);arrow.setAttribute('aria-controls',rail.id);controls.appendChild(arrow);arrows.push(arrow);
     });heading.appendChild(controls);section.appendChild(heading);
-    groups.forEach(function(value){
+    groups.forEach(function(value,index){
       var card=button('','holiday-card holiday-tone-'+value.tone,function(){options.open(value.id);},'holiday-'+value.id);
       card.setAttribute('aria-label',value.title+'. '+value.caption);
+      cords.push({shadow:cordPath('holiday-card-cord-shadow'),rope:cordPath('holiday-card-cord'),thread:cordPath('holiday-card-cord-thread'),knot:cordPath('holiday-card-knot')});
       var tint=el('span','holiday-card-tint');tint.setAttribute('aria-hidden','true');card.appendChild(tint);
-      var snowcap=el('span','holiday-card-snowcap');snowcap.setAttribute('aria-hidden','true');snowcap.style.backgroundImage='url('+JSON.stringify(assetUrl('assets/holiday-card-snow.svg'))+')';card.appendChild(snowcap);
+      var snowcap=el('span','holiday-card-snowcap');snowcap.setAttribute('aria-hidden','true');
+      // The atlas has two columns and four rows with the same baseline on every tile.
+      snowcap.style.backgroundPosition=(index%2*100)+'% '+(Math.floor(index/2)*100/3)+'%';
+      card.appendChild(snowcap);
       var art=el('div','holiday-card-art'),image=el('img');image.alt='';image.draggable=false;art.appendChild(image);card.appendChild(art);
+      var frost=el('span','holiday-card-frost');frost.setAttribute('aria-hidden','true');
+      frost.appendChild(el('span','holiday-card-frost-center'));card.appendChild(frost);
       var body=el('div','holiday-card-body');body.appendChild(el('span','holiday-card-label',value.id==='potter'||value.id==='home-alone'?'Коллекция':'Подборка'));body.appendChild(el('h3','',value.title));body.appendChild(el('p','',value.caption));card.appendChild(body);
       card.addEventListener('focus',function(){paint(cards.indexOf(card));});cards.push(card);rail.appendChild(card);
     });section.appendChild(rail);
     rail.addEventListener('load',artworkLoaded,true);
     if(window.MutationObserver){artworkObserver=new MutationObserver(function(records){records.forEach(function(record){syncGlow(record.target);});});artworkObserver.observe(rail,{attributes:true,subtree:true,attributeFilter:['src','data-artwork-ready']});}
-    paint(2,true);
+    paint(2,true);resizeHangers();window.addEventListener('resize',resizeHangers);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resizeHangers);
     function ambient(){section.classList.toggle('holiday-ambient-running',!disposed&&intersecting&&!document.hidden&&!(reduced&&reduced.matches));if(document.hidden||reduced&&reduced.matches)settle();}
     if(window.IntersectionObserver){observer=new IntersectionObserver(function(entries){intersecting=entries.some(function(entry){return entry.isIntersecting;});ambient();},{root:options.viewport||null,threshold:.05});observer.observe(section);}else intersecting=true;
     document.addEventListener('visibilitychange',ambient);
     if(reduced){if(reduced.addEventListener)reduced.addEventListener('change',ambient);else if(reduced.addListener)reduced.addListener(ambient);}
-    section.dispose=function(){if(disposed)return;disposed=true;cancelMotion();if(observer)observer.disconnect();if(artworkObserver)artworkObserver.disconnect();rail.removeEventListener('load',artworkLoaded,true);document.removeEventListener('visibilitychange',ambient);if(reduced){if(reduced.removeEventListener)reduced.removeEventListener('change',ambient);else if(reduced.removeListener)reduced.removeListener(ambient);}section.classList.remove('holiday-ambient-running');};
+    section.dispose=function(){if(disposed)return;disposed=true;cancelMotion();if(measureFrame)cancelAnimationFrame(measureFrame);window.removeEventListener('resize',resizeHangers);if(observer)observer.disconnect();if(artworkObserver)artworkObserver.disconnect();rail.removeEventListener('load',artworkLoaded,true);document.removeEventListener('visibilitychange',ambient);if(reduced){if(reduced.removeEventListener)reduced.removeEventListener('change',ambient);else if(reduced.removeListener)reduced.removeListener(ambient);}section.classList.remove('holiday-ambient-running');};
     ambient();return section;
   }
   window.WePlayHoliday={groups:groups,group:group,items:items,create:create};

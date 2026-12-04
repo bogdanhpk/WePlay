@@ -25,11 +25,37 @@ for (const [title, year, frame] of [
 assert.deepEqual(lookup(item('РУКИ ВВЕРХ! 2', 2026)), lookup(item('Руки вверх 2', 2026)));
 assert.equal(lookup(item('Цикл зверя', '')).length, 0, 'Title alone is not enough without a year or ID');
 assert.ok(lookup(item('Alternate localized name', 2026, 'movie', {tmdb_id: '1290418'})).length);
+const dragon = item('Драконы Нью-Йорка', 2013, 'movie', {kinopoisk_id:'840642'});
+assert.ok(lookup(dragon)[0].endsWith('/oXoww4LqozTF2MOJNyZnc9ioIP4.jpg'));
+assert.deepEqual(lookup(dragon), lookup(item('Revenge of the Green Dragons', 2014, 'movie')));
+assert.equal(lookup(item('Драконы Нью-Йорка', 2012, 'movie', {kinopoisk_id:'840642'})).length, 0);
+assert.equal(lookup(item('Драконы Нью-Йорка', 2013, 'movie', {imdb_id:'tt99999999'})).length, 0);
+assert.equal(lookup(item('Драконы Нью-Йорка', 2013, 'series')).length, 0);
+const dragonLogos = Array.from(context.WePlayTMDB.indexedTitleLogos(dragon));
+assert.ok(dragonLogos.length, 'The release alias resolves the film logo as well as its cover');
+assert.deepEqual(dragonLogos, Array.from(context.WePlayTMDB.indexedTitleLogos(item('Revenge of the Green Dragons', 2014))));
+assert.equal(context.WePlayTMDB.indexedTitleLogos(item('Драконы Нью-Йорка', 2013, 'series')).length, 0);
+assert.equal(context.WePlayTMDB.indexedImdb(dragon), 'tt1396523');
+assert.equal(context.WePlayTMDB.indexedImdb(item('Драконы Нью-Йорка', 2013, 'movie', {imdb_id:'tt99999999'})), '');
+assert.ok(lookup(item('Возможная любовь', 2026, 'series')).length);
+assert.ok(lookup(item('Непокой', 2025)).length);
+assert.ok(lookup(item('Кейпоперши-охотницы на демонов', 2025)).length);
+assert.ok(lookup(item('Точка кипения', 2026, 'movie', {kinopoisk_id:'12930513'})).length);
+const bogatyri = item('Три богатыря. Ни дня без подвига 3', 2026);
+assert.ok(lookup(bogatyri).some(url => url.startsWith('https://img-s.domkino.tv/')));
 const original = context.WEPLAY_TMDB_INDEX.previews;
 const sample = original.find(row => row.tmdbId === '1290418');
 context.WEPLAY_TMDB_INDEX.previews = [sample, {...sample, ids: {tmdb: '999999998'}, tmdbId: '999999998'}];
 assert.equal(lookup(item('Цикл зверя', 2026)).length, 0, 'Ambiguous title/year rejected');
 assert.ok(lookup(item('Цикл зверя', 2026, 'movie', {tmdb_id: '1290418'})).length);
+context.WEPLAY_TMDB_INDEX.previews = original;
+const dragonsRow = original.find(row => row.kind === 'movie' && row.tmdbId === '286709');
+const bogatyriRow = original.find(row => row.tmdbId === '1254758');
+context.WEPLAY_TMDB_INDEX.previews = [dragonsRow,{...dragonsRow,year:'2013',ids:{tmdb:'999999998'},tmdbId:'999999998',frames:['/ExactYear.jpg']}];
+assert.ok(lookup(item('Драконы Нью-Йорка', 2013))[0].endsWith('/ExactYear.jpg'), 'Same-year matches win over release aliases');
+assert.deepEqual(lookup(dragon), Array.from(dragonsRow.frames, frame => 'https://image.tmdb.org/t/p/original'+frame), 'Known identity wins over a title-only match');
+context.WEPLAY_TMDB_INDEX.previews = [{...bogatyriRow,externalFrames:[...bogatyriRow.externalFrames,'javascript:alert(1)','https://img-s.domkino.tv.test/2026-09-14/wrong.jpg']}];
+assert.equal(lookup(bogatyri).length,2,'Only verified external image hosts and paths are accepted');
 context.WEPLAY_TMDB_INDEX.previews = original;
 // Cover-only seeds must become usable public metadata after the logo builder
 // verifies their TMDB identity; otherwise profiles silently skip the new logos.
@@ -62,9 +88,10 @@ context.WEPLAY_TMDB_INDEX.previews = original;
 const start = performance.now();
 let indexedLogos = 0;
 for (const row of original) {
+  assert.ok(Array.isArray(row.logoPaths) && Number.isFinite(row.logosCheckedAt), 'Check logo availability after adding a cover: '+row.kind+':'+row.tmdbId);
   const urls = lookup(item(row.names[0], row.year, row.kind, {tmdb_id: row.tmdbId}));
   assert.ok(urls.length, row.kind + ':' + row.tmdbId);
-  assert.ok(urls.every(url => /^https:\/\/image\.tmdb\.org\/t\/p\/original\/[a-zA-Z0-9]+\.(jpg|png|webp)$/.test(url)));
+  assert.ok(urls.every(url => /^https:\/\/image\.tmdb\.org\/t\/p\/original\/[a-zA-Z0-9]+\.(jpg|png|webp)$/.test(url) || (row.externalFrames||[]).includes(url)));
   if ((row.logoPaths || []).length) {assert.ok(context.WePlayTMDB.indexedTitleLogos(item(row.names[0], row.year, row.kind, {tmdb_id: row.tmdbId})).length, 'Public title logo resolves by its verified ID');indexedLogos++;}
 }
 console.log(JSON.stringify({result: 'PASS',covers: original.length,indexedLogos,holidayProfiles: context.WEPLAY_HOLIDAY_FILMS.length,holidayLogos,lookupMs: Math.round(performance.now() - start),checks: ['keyless Russian and localized titles', 'wrong year/type/ID rejected', 'ambiguous matches rejected', 'all preview records resolve by verified ID', 'holiday profile logos resolve without a private token', 'compact public logos keep language priority and reject identity conflicts']}));
