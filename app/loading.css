@@ -8,7 +8,7 @@
 .activity-indicator>span:first-child{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:1;-webkit-mask-image:linear-gradient(to bottom,transparent 45%,#000 55%);mask-image:linear-gradient(to bottom,transparent 45%,#000 55%);-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-position:center top;mask-position:center top;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:weplay-loading-fill 2.4s cubic-bezier(.45,0,.55,1) infinite;animation-delay:0s!important}
 .activity-indicator>span:first-child:before{opacity:1}
 #weplay-startup .activity-indicator{width:160px;height:160px}
-.page-loading{position:absolute;left:0;right:0;top:0;bottom:0;z-index:8;background:#101010}
+.page-loading{position:absolute;left:0;right:0;top:0;bottom:0;z-index:8;background:#000}
 .inline-loading{width:100%;min-height:80px}
 .inline-loading .activity-indicator{width:48px;height:48px}
 button .activity-indicator{width:32px;height:32px}

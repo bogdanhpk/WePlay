@@ -12,6 +12,20 @@ for (const name of ['catalog-union', 'catalog-web', 'tmdb-index', 'tmdb']) {
 }
 const item = (title, year, kind = 'movie', ids = {}) => ({id: 'qa', title, _kind: kind, xfields: {year: String(year), ...ids}});
 const lookup = value => Array.from(context.WePlayTMDB.indexedPreviews(value));
+for (const [title, original, year, id, kp] of [
+  ['Одесса', 'Odessa', 2019, '575359', '1176435'],
+  ['Морской бой', 'Battleship', 2012, '44833', '466844'],
+  ['Мужья в деле', 'Husbands in Action', 2026, '1451344'],
+  ['Идеальные лжецы', 'Perfectos mentirosos', 2026, '1568060', '14325474']
+]) {
+  const card = item(title, year);
+  const profile = item(original, year, 'movie', kp ? {kinopoisk_id: kp} : {tmdb_id: id});
+  const art = context.WePlayTMDB.indexed(profile);
+  assert.equal(art?.tmdbId, id, title);
+  assert.equal(lookup(card)[0], art.background, title + ' uses one cover on both surfaces');
+  assert.ok(lookup(card).length > 1, title + ' has an alternate horizontal image');
+  assert.equal(lookup(item(title, year - 1)).length, 0, 'Different releases cannot borrow this cover');
+}
 for (const [title, year, frame] of [
   ['Руки Вверх! 2', 2026, '/dRYeSMvmzLPmQdftvaNcnpBwBBJ.jpg'],
   ['Цикл зверя', 2026, '/bgHW6AJl2SdKzxglvf9tshXbI84.jpg'],

@@ -37,11 +37,7 @@
 .holiday-eyebrow{color:#d5b883;letter-spacing:2px;margin:0 0 8px}
 .holiday-heading h2{font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.5px}
 .holiday-subtitle{margin:8px 0 0;font-size:20px;line-height:28px;color:#bcbcbc}
-.holiday-heading .rail-controls{position:absolute;right:0;top:24px}
-.holiday-heading .circle-button{background:#313131}
-.holiday-heading .circle-button:focus{background:#fff8e9;color:#131209}
-.holiday-heading .circle-button[aria-disabled=true]{opacity:.35}
-.home-rail.holiday-deck{position:relative;display:block;height:496px;overflow:visible;margin:0;padding:0;scroll-behavior:auto}
+.home-rail.holiday-deck{position:relative;display:block;height:496px;overflow:visible;margin:0 -80px;padding:0;scroll-behavior:auto}
 .holiday-card{position:absolute;left:50%;top:32px;width:352px;height:400px;margin-left:-176px;padding:24px 16px 16px;text-align:left;background:#272727;color:#fff8e9;border:1px solid rgba(255,248,233,.16);border-radius:24px;transform-origin:50% var(--holiday-card-attachment);box-shadow:0 16px 32px rgba(0,0,0,.4);transition:background-color 180ms cubic-bezier(.2,0,0,1),color 180ms cubic-bezier(.2,0,0,1),border-color 180ms cubic-bezier(.2,0,0,1);outline:none;isolation:isolate}
 .holiday-card-tint{position:absolute;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;border-radius:inherit;overflow:hidden}
 .holiday-card-tint:before{content:"";position:absolute;top:8px;right:8px;bottom:8px;left:8px;background-image:var(--holiday-cover,none);background-size:cover;background-position:center;filter:blur(32px) saturate(1.3);opacity:0;transition:opacity 420ms cubic-bezier(.23,1,.32,1)}
@@ -66,9 +62,32 @@
 .holiday-selected .holiday-card-label,.holiday-selected p{color:#625d52}
 .holiday-card:focus{box-shadow:0 0 0 4px #181818,0 0 0 8px #fff8e9,0 24px 48px rgba(0,0,0,.48)}
 .holiday-card:active{filter:brightness(.92)}
-.holiday-page-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.holiday-page-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px}
 .holiday-page-topbar .header-tools{padding-top:0}
-@media(hover:hover) and (pointer:fine){.holiday-card:hover{box-shadow:0 0 0 3px #fff8e9,0 24px 48px rgba(0,0,0,.48)}}
+.holiday-potter-page{isolation:isolate}
+.holiday-potter-scene{position:absolute;z-index:-1;top:-64px;right:-64px;width:82%;height:480px;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 38%,transparent 100%);mask-image:linear-gradient(#000 38%,transparent 100%)}
+.holiday-potter-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 8%;opacity:.78;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%);mask-image:linear-gradient(90deg,transparent 0%,#000 46%)}
+/* Show the series wordmark from the left of the Russian title lockup. */
+.holiday-potter-logo{display:block;max-width:100%;object-fit:cover;object-position:left center}
+.holiday-potter-page .page-subtitle{max-width:1000px;color:#ddd;text-shadow:0 1px 5px #000}
+.holiday-potter-page .movie-card{padding:8px 8px 12px;border:1px solid #78613d;border-radius:16px;
+  background:#1c120d url('assets/brands/hogwarts-book-leather.jpg') center bottom/cover no-repeat;
+  color:#f5ebd6;box-shadow:inset 0 0 0 2px #1c120d,inset 0 0 0 3px rgba(206,168,104,.23)}
+.holiday-potter-page .movie-card:nth-child(even){background-position:center 55%}
+.holiday-potter-page .grid .poster-wrap{height:208px;border-radius:8px;border-color:#665434}
+.holiday-potter-page .grid .movie-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal;text-wrap:balance;min-height:64px;margin:8px 8px 0;padding:0}
+.holiday-potter-page .movie-meta{margin:0 8px;padding:0;color:#d1ba8c}
+.holiday-potter-page .movie-meta::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;
+  vertical-align:3px;transform:rotate(45deg);background:#c9a361}
+.holiday-potter-page .movie-card:focus{border-color:#f3d9a8;box-shadow:0 0 0 2px #131209,0 0 0 5px #f3d9a8}
+.holiday-potter-page .movie-card:focus .poster-wrap,.holiday-potter-page .movie-card:hover .poster-wrap{box-shadow:none}
+@media(hover:hover) and (pointer:fine){
+  .holiday-potter-page .movie-card:hover{border-color:#f3d9a8}
+  .holiday-card:hover{box-shadow:0 0 0 3px #fff8e9,0 24px 48px rgba(0,0,0,.48)}
+}
 @keyframes holiday-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @keyframes holiday-sway-gentle{0%,100%{transform:rotate(2.8deg)}50%{transform:rotate(-2.8deg)}}
 @keyframes holiday-twinkle{0%,100%{opacity:.62;transform:scale(.94)}50%{opacity:1;transform:scale(1)}}

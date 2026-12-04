@@ -14,7 +14,7 @@
   var pageLoading=null,featuredDispose=null,holidayDispose=null;
   var searchEditor=null;
   var playerLoading=WePlayLoading.create('Загружаем видео');playerLoading.id='player-loading';overlay.appendChild(playerLoading);
-  var selectEditing = false;
+  var openFilter=null;
   var sidebar=document.getElementById('sidebar'),lastContentFocus=null;
   var navIcons=['house','fire','film-slate','television','smiley','television-smiley','squares-four','magnifying-glass','bookmark-simple','sparkle'];
   var entries = [
@@ -35,7 +35,6 @@
     var scale=Math.min(width/1920,height/1080);
     stage.style.transform='scale('+scale+')';
     stage.style.left=((width-1920*scale)/2)+'px'; stage.style.top=((height-1080*scale)/2)+'px';
-    viewport.querySelectorAll('.home-rail').forEach(function(rail){if(rail._updateControls)rail._updateControls();});
   }
   addEventListener('resize',fit); fit();
   function element(tag, cls, text) {
@@ -150,6 +149,20 @@
     var row=element('div','metadata');[xf(item,'year'),genres(item).slice(0,2).join(' · '),xf(item,'strana')].filter(Boolean).forEach(function(value){row.appendChild(element('span','meta-part',text(value)));});
     ['quality','age'].forEach(function(key){var value=text(xf(item,key));if(value)row.appendChild(element('span','media-tag',value));});return row;
   }
+  function cardTitleLogo(item){
+    var urls=[];
+    WePlayTMDB.indexedTitleLogos(item).forEach(function(logo){
+      var small=logo.url.replace('/t/p/w500/','/t/p/w300/');
+      urls.push(small);if(small!==logo.url)urls.push(logo.url);
+    });
+    if(!urls.length)return null;
+    var mark=element('span','card-title-logo'),img=element('img'),next=0;
+    mark.setAttribute('aria-hidden','true');img.alt='';img.draggable=false;
+    img.loading='lazy';img.decoding='async';img.fetchPriority='low';
+    img.onload=function(){mark.classList.add('logo-ready');};
+    img.onerror=function(){if(next<urls.length)img.src=urls[next++];else mark.remove();};
+    mark.appendChild(img);img.src=urls[next++];return mark;
+  }
   function card(item,suffix) {
     WePlayCatalog.remember(item);
     cache['item-'+item.id]=item;
@@ -157,6 +170,7 @@
     b._weplayItem=item;
     b.setAttribute('aria-label',text(item.title));b.setAttribute('data-content-id',item.id);var wrap=element('div','poster-wrap'),img=element('img');
     img.alt=text(item.title);wrap.appendChild(img);WePlayArtwork.observe(img,item,'preview');
+    if(current.kind==='catalog'&&current.brand==='marvel'){var titleLogo=cardTitleLogo(item);if(titleLogo)wrap.appendChild(titleLogo);}
     wrap.appendChild(ratings(item,'card'));b.appendChild(wrap);
     b.appendChild(element('div','movie-title',text(item.title)));
     var progress=WePlayProgress.get(item),continuing=suffix==='home-continue'&&WePlayProgress.canResume(progress);
@@ -171,7 +185,7 @@
     list.forEach(function(card){if(!WePlayProgress.canResume(WePlayProgress.get(card._weplayItem))){WePlayArtwork.release(card);card.remove();}});
     content.querySelectorAll('.movie-card').forEach(function(card){if(card._weplayItem&&!WePlayProgress.canResume(WePlayProgress.get(card._weplayItem))){var bar=card.querySelector('.watch-progress');if(bar)bar.remove();}});
     list=WePlayFocus.items(rail);
-    if(list.length){rail._focusIndex=Math.max(0,Math.min(at,list.length-1));focus(list[rail._focusIndex]);if(rail._updateControls)rail._updateControls();}
+    if(list.length){rail._focusIndex=Math.max(0,Math.min(at,list.length-1));focus(list[rail._focusIndex]);}
     else{var next=section.nextElementSibling;section.remove();if(!railFocus(next))focus(document.getElementById('featured-open')||document.getElementById('home-menu'));}
     toast('Убрано из просмотра. Прогресс сброшен');
   }
@@ -195,6 +209,7 @@
     var view=content,focused=document.activeElement;requestAnimationFrame(function(){if(content===view&&document.activeElement===focused){scroll();}});
   }
   function navigate(route,restore) {
+    closeFilter(false);
     WePlayContinue.cancelPress();WePlayContinue.close(false);
     WePlaySupport.close(false);if(window.WePlayUpdatesUI)WePlayUpdatesUI.close(false);detailProgressUpdate=null;
     if(searchEditor){searchEditor.dispose();searchEditor=null;}
@@ -237,6 +252,7 @@
   }
   function back() {
     if(WePlaySupport.isOpen()){WePlaySupport.close(true);return;}
+    if(closeFilter(true))return;
     if(!exitDialog.hidden){cancelExit();return;}
     if(!overlay.hidden){if(window.WePlayNativePlayer&&WePlayNativePlayer.active&&WePlayNativePlayer.key(10009))return;requestExit();return;}
     if(sidebar.contains(document.activeElement)&&sidebar.classList.contains('expanded')){leaveSidebar();return;}
@@ -249,7 +265,8 @@
   function home(g,restore) {
     var route=current,promoState=restore&&route.homePromo;
     var promoKey='home-promo-'+WePlayCatalog.releaseYear();
-    var top=element('header','home-topbar');var menu=button('','home-menu',openSidebar,'home-menu'),brandLogo=element('img','brand-logo');brandLogo.src=localAsset('assets/weplay-mark.png');brandLogo.alt='';brandLogo.width=32;brandLogo.height=32;brandLogo.setAttribute('aria-hidden','true');brandLogo.draggable=false;menu.appendChild(brandLogo);menu.appendChild(element('span','button-label','WePlay'));menu.setAttribute('aria-label','Открыть меню WePlay');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-controls','sidebar');top.appendChild(menu);var headerActions=element('div','home-header-actions');appendUpdateControl(headerActions);headerActions.appendChild(supportControl());top.appendChild(headerActions);content.appendChild(top);var loading=pageLoader('Загружаем главную');
+    var top=element('header','home-topbar');
+    var menu=button('','home-menu',openSidebar,'home-menu'),brandLogo=element('img','brand-logo');brandLogo.src=localAsset('assets/weplay-mark.png');brandLogo.alt='';brandLogo.width=32;brandLogo.height=32;brandLogo.setAttribute('aria-hidden','true');brandLogo.draggable=false;menu.appendChild(brandLogo);menu.appendChild(element('span','button-label','WePlay'));menu.setAttribute('aria-label','Открыть меню WePlay');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-controls','sidebar');top.appendChild(menu);var headerActions=element('div','home-header-actions');appendUpdateControl(headerActions);headerActions.appendChild(supportControl());top.appendChild(headerActions);content.appendChild(top);var loading=pageLoader('Загружаем главную');
     var specs=[['Популярное',219],['Фильмы',106],['Сериалы',13]];
     return Promise.all(specs.map(function(spec){
       var key='home-'+spec[1];return cache[key]?Promise.resolve(cache[key]):news(spec[1],1,null,18,true).then(function(j){cache[key]=listOf(j);return cache[key];},function(){return null;});
@@ -267,7 +284,7 @@
         return Object.assign({},known,{xfields:fields});
       });
       if(continuing.length)content.appendChild(homeRail(continuing,['Продолжить просмотр','continue'],'continue'));
-      var holiday=WePlayHoliday.create({element:element,button:button,icon:icon,focus:focus,viewport:viewport,open:function(id){push({kind:'holiday',holiday:id});}});holidayDispose=holiday.dispose;content.appendChild(holiday);
+      var holiday=WePlayHoliday.create({element:element,button:button,focus:focus,viewport:viewport,open:function(id){push({kind:'holiday',holiday:id});}});holidayDispose=holiday.dispose;content.appendChild(holiday);
       rows.forEach(function(items,index){content.appendChild(homeRail(items,specs[index],index));});diagnostic('homeReady',rows.map(function(r){return r.length;}).join(','));
       var releases=WePlayCatalog.releaseSections(),note=WePlayLoading.create('Загружаем новинки');note.classList.add('inline-loading');content.appendChild(note);
       var waitForRows=restore&&((route.focusRail&&!document.getElementById(route.focusRail))||(route.scroll||0)>Math.max(0,viewport.scrollHeight-viewport.clientHeight)+1);
@@ -281,53 +298,86 @@
   function holidayPage(){
     var selected=WePlayHoliday.group(current.holiday);
     var top=element('div','holiday-page-topbar');top.appendChild(iconButton('Назад','arrow-left','secondary holiday-page-back',back,'holiday-back'));content.appendChild(top);
-    header(selected?selected.title:'Новогодние подборки',selected&&selected.caption,top);
+    var heading=header(selected?selected.title:'Новогодние подборки',selected&&(selected.description||selected.caption),top);
     if(!selected){content.appendChild(emptyBox('Эта подборка больше недоступна. Вернитесь на главную.'));return Promise.resolve();}
+    if(selected.id==='potter'){
+      content.classList.add('holiday-potter-page');
+      var scene=element('div','holiday-potter-scene'),castle=element('img');
+      scene.setAttribute('aria-hidden','true');castle.alt='';castle.draggable=false;
+      castle.src=localAsset('assets/brands/hogwarts-night.jpg');scene.appendChild(castle);content.insertBefore(scene,top);
+      var title=heading.querySelector('h1'),logo=element('img','holiday-potter-logo');
+      logo.alt=selected.title;logo.width=304;logo.height=112;logo.draggable=false;
+      logo.onload=function(){if(title.isConnected){title.textContent='';title.appendChild(logo);}};
+      logo.src=localAsset('assets/brands/harry-potter-wordmark-ru.webp');
+    }
     content.appendChild(gridOf(WePlayHoliday.items(selected.id),'holiday-'+selected.id));return Promise.resolve();
   }
   function homeRail(items,spec,index){
     // History is already deduplicated. Keep its saved artwork alongside the live catalog fields.
     if(index!=='continue')items=WePlayCatalog.dedupe(items);
-    var section=element('section','home-section'),heading=element('div','section-heading'),controls=element('div','rail-controls');
+    var section=element('section','home-section'),heading=element('div','section-heading');
     heading.appendChild(element('h2','',spec[0]));
     var rail=gridOf(items,'home-'+index);rail.classList.add('home-rail');rail.setAttribute('data-focus-grid','0');rail.id='home-rail-'+index;rail.setAttribute('aria-label',spec[0]);
     if(index!=='continue'){
       var all=button('','movie-card rail-all-card',function(){push({kind:WePlayCatalog.isReleaseCategory(spec[1])?'releases':'catalog',title:WePlayCatalog.isReleaseCategory(spec[1])?'Новинки':spec[0],category:spec[1]});},'rail-all-'+index),wrap=element('div','poster-wrap'),art=element('div','rail-all-art');
       art.appendChild(icon('caret-right'));art.appendChild(element('span','rail-all-label','Смотреть все'));wrap.appendChild(art);all.appendChild(wrap);all.setAttribute('aria-label','Смотреть все: '+spec[0]);rail.appendChild(all);
     }
-    var arrows=[];
-    [-1,1].forEach(function(direction){
-      var b=iconButton(direction<0?'Листать назад':'Листать вперёд',direction<0?'caret-left':'caret-right','circle-button rail-arrow',function(){
-        WePlayFocus.pageRail(rail,direction);update();
-      },'rail-'+(direction<0?'prev-':'next-')+index);b.setAttribute('aria-label',direction<0?'Листать назад: '+spec[0]:'Листать вперёд: '+spec[0]);b.setAttribute('aria-controls',rail.id);controls.appendChild(b);arrows.push(b);
-    });
-    function update(){
-      if(index==='continue'){var fits=rail.scrollWidth<=rail.clientWidth+2;if(fits&&controls.contains(document.activeElement))focus(rail.querySelector('.movie-card'),false);controls.hidden=fits;arrows.forEach(function(arrow){arrow.disabled=fits;});}
-      arrows[0].setAttribute('aria-disabled',String(rail.scrollLeft<8));arrows[1].setAttribute('aria-disabled',String(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-8));
-    }
-    if(index==='continue')controls.hidden=true;rail._updateControls=update;rail.addEventListener('scroll',update);heading.appendChild(controls);section.appendChild(heading);section.appendChild(rail);requestAnimationFrame(update);return section;
+    section.appendChild(heading);section.appendChild(rail);return section;
   }
   function featured(items,ready,resume) {
     function unique(list){var seen={};return list.filter(function(item){var id=WePlayCatalogUnion.canonical(item.id);if(seen[id])return false;seen[id]=true;return true;}).slice(0,12);}
     // Keep the first cover visible while curating, then freeze one complete playback order.
     ready=!!ready;items=unique(items);if(!ready)items=items.slice(0,1);
-    var host=element('section','featured'),index=0;host.setAttribute('aria-label','Новое с высоким рейтингом');host.setAttribute('aria-roledescription','карусель');host.setAttribute('aria-live','off');host.setAttribute('data-promo-ready',String(ready));host.setAttribute('aria-busy',String(!ready));
-    var pager=element('div','featured-pager'),position=element('span','featured-position'),dots=element('div','featured-dots');pager.appendChild(position);host.appendChild(dots);dots.setAttribute('aria-hidden','true');
-    var DWELL=8000,remaining=DWELL,lastTick=Date.now(),interacted=false,disposed=false,ticker;
+    var host=element('section','featured'),index=0;host.id='home-featured';host.setAttribute('aria-label','Новое с высоким рейтингом');host.setAttribute('aria-roledescription','карусель');host.setAttribute('aria-live','off');host.setAttribute('data-promo-ready',String(ready));host.setAttribute('aria-busy',String(!ready));
+    var pager=element('div','featured-pager');pager.setAttribute('role','group');pager.setAttribute('aria-label','Переключение карточек');host.appendChild(pager);
+    var dots=element('div','featured-dots');dots.id='featured-dots';dots.setAttribute('role','slider');dots.setAttribute('aria-label','Выбор карточки');dots.setAttribute('aria-valuemin','1');dots.setAttribute('aria-controls',host.id);host.appendChild(dots);
+    var DWELL=8000,remaining=DWELL,clockStartedAt=null,disposed=false,ticker;
     if(resume&&items.length){var selected=-1;items.some(function(item,i){if(WePlayCatalogUnion.canonical(item.id)===WePlayCatalogUnion.canonical(resume.id)){selected=i;return true;}return false;});index=selected>=0?selected:Math.max(0,Math.min(items.length-1,Number(resume.index)||0));}
-    function paused(){return !ready||items.length<2||document.hidden||!overlay.hidden||WePlaySupport.isOpen()||WePlayContinue.isOpen()||window.WePlayUpdatesUI&&WePlayUpdatesUI.isOpen()||sidebar.classList.contains('expanded')||viewport.scrollTop>160||interacted&&!host.contains(document.activeElement);}
-    function paintDots(){dots.innerHTML='';items.forEach(function(item,i){var dot=element('span',i===index?'active':'');if(i===index)dot.appendChild(element('span','featured-progress'));dots.appendChild(dot);});pager.querySelectorAll('button').forEach(function(b){b.disabled=items.length<2;});host.setAttribute('data-featured-count',String(items.length));host.setAttribute('data-featured-index',String(index));}
-    function paintClock(){host.setAttribute('data-autoplay-state',paused()?'paused':'running');host.setAttribute('data-remaining-ms',String(Math.round(remaining)));var progress=dots.querySelector('.featured-progress');if(progress)progress.style.transform='scaleX('+Math.max(0,Math.min(1,1-remaining/DWELL))+')';}
-    function interact(){if(disposed)return;remaining=DWELL;lastTick=Date.now();interacted=true;paintClock();}
-    function visibility(){lastTick=Date.now();paintClock();}
+    function paused(){
+      var scrolledPastBanner=viewport.scrollTop>host.offsetTop+host.offsetHeight/2;
+      return !ready||items.length<2||document.hidden||!overlay.hidden||WePlaySupport.isOpen()||WePlayContinue.isOpen()||window.WePlayUpdatesUI&&WePlayUpdatesUI.isOpen()||sidebar.classList.contains('expanded')||scrolledPastBanner;
+    }
+    function selectSlide(next,direction){
+      if(items.length<2||index===next)return;
+      direction=direction||(next>index?1:-1);index=next;draw(direction,true);
+    }
+    [['featured-prev','Предыдущая карточка','caret-left',-1],['featured-next','Следующая карточка','caret-right',1]].forEach(function(spec){
+      var arrow=button('','featured-arrow',function(){if(items.length>1)selectSlide((index+spec[3]+items.length)%items.length,spec[3]);},spec[0]);
+      arrow.setAttribute('aria-label',spec[1]);arrow.setAttribute('aria-controls',host.id);arrow.appendChild(icon(spec[2]));pager.appendChild(arrow);
+    });
+    function paintDots(){
+      var selectable=items.length>1;
+      pager.hidden=!selectable;
+      dots.tabIndex=selectable?0:-1;dots.classList.toggle('focusable',selectable);dots.setAttribute('aria-disabled',String(!selectable));dots.hidden=!items.length;
+      dots.setAttribute('aria-valuemax',String(Math.max(1,items.length)));dots.setAttribute('aria-valuenow',String(index+1));dots.setAttribute('aria-valuetext',items[index]?text(items[index].title):'');
+      dots.innerHTML='';items.forEach(function(item,i){
+        var dot=element('span',i===index?'active':'');
+        if(i===index)dot.appendChild(element('span','featured-progress'));
+        if(selectable)dot.addEventListener('click',function(){focus(dots,false);selectSlide(i);});
+        dots.appendChild(dot);
+      });
+      host.setAttribute('data-featured-count',String(items.length));host.setAttribute('data-featured-index',String(index));
+    }
+    function timeLeft(now){return clockStartedAt===null?remaining:Math.max(0,remaining-Math.max(0,now-clockStartedAt));}
+    function paintClock(left){host.setAttribute('data-autoplay-state',clockStartedAt===null?'paused':'running');host.setAttribute('data-remaining-ms',String(Math.round(left)));var progress=dots.querySelector('.featured-progress');if(progress)progress.style.transform='scaleX('+Math.max(0,Math.min(1,1-left/DWELL))+')';}
+    function startClock(left){remaining=left;clockStartedAt=paused()?null:Date.now();paintClock(left);}
     function cancelSlideCleanup(slide){clearTimeout(slide._leaveTimer);if(slide._leaveEnd)slide.removeEventListener('transitionend',slide._leaveEnd);slide._leaveTimer=null;slide._leaveEnd=null;}
     function removeSlide(slide){cancelSlideCleanup(slide);WePlayArtwork.release(slide);slide.remove();}
-    function tick(){if(disposed||!host.isConnected)return;var now=Date.now(),delta=Math.max(0,now-lastTick);lastTick=now;if(!paused()){remaining=Math.max(0,remaining-delta);if(remaining<=0){index=(index+1)%items.length;draw(1);}}paintClock();}
-    document.addEventListener('keydown',interact,true);document.addEventListener('mousedown',interact,true);document.addEventListener('visibilitychange',visibility);viewport.addEventListener('scroll',visibility);
-    featuredDispose=function(){disposed=true;clearInterval(ticker);host.querySelectorAll('.featured-slide').forEach(cancelSlideCleanup);document.removeEventListener('keydown',interact,true);document.removeEventListener('mousedown',interact,true);document.removeEventListener('visibilitychange',visibility);viewport.removeEventListener('scroll',visibility);};ticker=setInterval(tick,250);
-    [['Предыдущая карточка','caret-left',-1,'featured-prev'],['Следующая карточка','caret-right',1,'featured-next']].forEach(function(spec){var b=iconButton(spec[0],spec[1],'circle-button',function(){if(!items.length)return;interacted=false;index=(index+spec[2]+items.length)%items.length;draw(spec[2],true);},spec[3]);b.setAttribute('aria-label',spec[0]);pager.appendChild(b);});host.appendChild(pager);
+    function tick(){
+      if(disposed||!host.isConnected)return;
+      var now=Date.now(),left=timeLeft(now);
+      if(paused()){remaining=left;clockStartedAt=null;}
+      else if(left===0){index=(index+1)%items.length;draw(1);return;}
+      else if(clockStartedAt===null)clockStartedAt=now;
+      paintClock(left);
+    }
+    document.addEventListener('visibilitychange',tick);viewport.addEventListener('scroll',tick);
+    featuredDispose=function(){disposed=true;clearInterval(ticker);host.querySelectorAll('.featured-slide').forEach(cancelSlideCleanup);document.removeEventListener('visibilitychange',tick);viewport.removeEventListener('scroll',tick);};ticker=setInterval(tick,250);
+    dots.selectRelative=function(direction){
+      selectSlide(Math.max(0,Math.min(items.length-1,index+direction)));
+    };
     function draw(direction,manual) {
-      if(!items.length){paintDots();paintClock();return;}var empty=host.querySelector('.featured-empty');if(empty)empty.remove();
+      if(!items.length){paintDots();startClock(DWELL);return;}var empty=host.querySelector('.featured-empty');if(empty)empty.remove();
       var focused=host.contains(document.activeElement)?document.activeElement.id:null;
       var old=null,visible=-1,item=items[index],skipMotion=manual&&!!host.querySelector('.slide-leaving');cache['item-'+item.id]=item;
       // Rapid skips stay immediate instead of restarting a half-finished dissolve.
@@ -345,7 +395,7 @@
       var info=iconButton('О фильме','info','secondary favorite-action',function(){push({kind:'detail',id:item.id});},'featured-info');info.setAttribute('aria-label','О фильме');actions.appendChild(info);body.appendChild(actions);
       var art=element('div','featured-art'),image=element('img');image.alt='';art.appendChild(image);requestAnimationFrame(function(){WePlayArtwork.attach(image,item,'backdrop');WePlayArtwork.attachTitle(title,item);});slide.appendChild(art);slide.appendChild(element('div','featured-scrim'));slide.appendChild(body);
       if(old){slide.style.opacity='0';slide.style.transform='translateX('+(direction*8)+'px)';}
-      host.insertBefore(slide,dots);position.textContent=(index+1)+' / '+items.length;paintDots();remaining=DWELL;lastTick=Date.now();paintClock();
+      host.insertBefore(slide,pager);paintDots();startClock(DWELL);
       if(old){requestAnimationFrame(function(){requestAnimationFrame(function(){
         if(disposed||!slide.isConnected||slide.classList.contains('slide-leaving'))return;
         function finish(){
@@ -358,44 +408,106 @@
         old.style.opacity='0';old.style.transform='translateX('+(-direction*8)+'px)';slide.style.opacity='1';slide.style.transform='translateX(0)';
         var timing=getComputedStyle(old).transitionDuration.match(/(\d+(?:[.,]\d+)?|[.,]\d+)\s*(ms|s)/),duration=timing?Number(timing[1].replace(',','.'))*(timing[2]==='ms'?1:1000):600;old._leaveTimer=setTimeout(finish,duration+100);
       });});}
-      if(focused)focus(document.getElementById(focused));
+      if(focused)focus(document.getElementById(focused),false);
     }
     host.updateItems=function(next,done){
       if(disposed)return null;if(ready)return items.slice();if(!done)return null;
-      var first=items[0],hadItems=items.length;next=unique(next);items=unique(first?[first].concat(next):next);index=0;ready=true;remaining=DWELL;lastTick=Date.now();host.setAttribute('data-promo-ready','true');host.setAttribute('aria-busy','false');
-      if(!hadItems&&items.length)draw(0);else{position.textContent=items.length?'1 / '+items.length:'';paintDots();paintClock();}var empty=host.querySelector('.featured-empty');if(!items.length&&empty)empty.textContent='Пока нет новинок с рейтингом от 7';diagnostic('promoReady',items.length);return items.slice();
+      var first=items[0],hadItems=items.length;next=unique(next);items=unique(first?[first].concat(next):next);index=0;ready=true;host.setAttribute('data-promo-ready','true');host.setAttribute('aria-busy','false');
+      if(!hadItems&&items.length)draw(0);else{paintDots();startClock(DWELL);}var empty=host.querySelector('.featured-empty');if(!items.length&&empty)empty.textContent='Пока нет новинок с рейтингом от 7';diagnostic('promoReady',items.length);return items.slice();
     };
-    host.navigationState=function(){return{items:items.slice(),ready:ready,index:index,id:items[index]&&items[index].id,remaining:remaining,interacted:interacted};};
+    host.navigationState=function(){return{items:items.slice(),ready:ready,index:index,id:items[index]&&items[index].id,remaining:timeLeft(Date.now())};};
     host.promoSnapshot=function(){return items.map(function(item){return{id:item.id,kind:WePlayPromo.kind(item),year:WePlayPromo.year(item),score:WePlayPromo.score(item)};});};
-    if(!items.length)host.appendChild(element('p','featured-empty','Подбираем новинки с высоким рейтингом…'));draw(0);if(resume){remaining=Math.max(0,Math.min(DWELL,Number(resume.remaining)||DWELL));interacted=!!resume.interacted;lastTick=Date.now();paintClock();}return host;
+    if(!items.length)host.appendChild(element('p','featured-empty','Подбираем новинки с высоким рейтингом…'));draw(0);
+    var resumed=resume&&Number(resume.remaining);if(Number.isFinite(resumed))startClock(Math.max(0,Math.min(DWELL,resumed)));
+    return host;
   }
-  function filterBar(state,onChange) {
+  function filterBar(state,onChange,showType) {
     var row=element('div','filters');
-    [['Жанр','janre'],['Год','year'],['Страна','strana'],['Рейтинг от','rating']].forEach(function(spec){
-      var label=element('label','',spec[0]),s=element('select','focusable');s.setAttribute('aria-label',spec[0]);
-      s.id='filter-'+spec[1];
-      var options=spec[1]==='rating'?['','5','6','7','8','9']:[''];
-      if(spec[1]!=='rating')state.items.forEach(function(item){(spec[1]==='janre'?genres(item):xf(item,spec[1]).split(/[,/]/)).forEach(function(v){v=v.trim();if(v&&options.indexOf(v)<0)options.push(v);});});
-      if(spec[1]==='year')options=options.slice(0,1).concat(options.slice(1).sort().reverse());
-      else if(spec[1]!=='rating')options=options.slice(0,1).concat(options.slice(1).sort());
-      options.forEach(function(v){var o=element('option','',v||'Все');o.value=v;s.appendChild(o);});
-      s.value=state.filters[spec[1]]||'';
-      s.addEventListener('change',function(){selectEditing=false;state.filters[spec[1]]=s.value;onChange();});label.appendChild(s);row.appendChild(label);
+    var filters=[['Жанр','janre'],['Год','year'],['Страна','strana'],['Рейтинг от','rating']];
+    var typeLabels={movie:'Фильмы',series:'Сериалы'};
+    if(showType)filters.unshift(['Тип','type']);
+    filters.forEach(function(spec){
+      var key=spec[1],id='filter-'+key,selected=state.filters[key]||'';
+      var values=key==='type'?['','movie','series']:key==='rating'?['','5','6','7','8','9']:[''];
+      if(key!=='rating'&&key!=='type')state.items.forEach(function(item){(key==='janre'?genres(item):xf(item,key).split(/[,/]/)).forEach(function(v){v=v.trim();if(v&&values.indexOf(v)<0)values.push(v);});});
+      if(key==='year')values=values.slice(0,1).concat(values.slice(1).sort().reverse());
+      else if(key!=='rating'&&key!=='type')values=values.slice(0,1).concat(values.slice(1).sort());
+      function optionLabel(value){return key==='type'&&typeLabels[value]||value||'Все';}
+
+      var control=element('div','filter-control'),label=element('span','filter-label',spec[0]);label.id=id+'-label';
+      var value=element('span','filter-value',optionLabel(selected));value.id=id+'-value';
+      var panel=element('div','filter-options');panel.id=id+'-options';panel.hidden=true;
+      panel.setAttribute('role','listbox');panel.setAttribute('aria-labelledby',label.id);
+      var menu={control:control,panel:panel,options:[]};
+      var trigger=button('','filter-button',function(){
+        if(openFilter===menu){closeFilter(true);return;}
+        closeFilter(false);openFilter=menu;panel.hidden=false;control.classList.add('filter-open');
+        trigger.setAttribute('aria-expanded','true');focusFilterOption(Math.max(0,values.indexOf(selected)));
+      },id);
+      menu.trigger=trigger;
+      trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+      trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-labelledby',label.id+' '+value.id);
+      trigger.appendChild(value);trigger.appendChild(icon('caret-right'));
+      values.forEach(function(v){
+        var option=button('','filter-option',function(){closeFilter(true);if(v!==selected){state.filters[key]=v;onChange();}});
+        option.tabIndex=-1;option.setAttribute('role','option');option.setAttribute('aria-selected',String(v===selected));
+        option.appendChild(element('span','filter-option-text',optionLabel(v)));
+        if(v===selected)option.appendChild(icon('check'));
+        menu.options.push(option);panel.appendChild(option);
+      });
+      control.appendChild(label);control.appendChild(trigger);control.appendChild(panel);row.appendChild(control);
     });return row;
   }
+  function closeFilter(restore){
+    if(!openFilter)return false;
+    var menu=openFilter;openFilter=null;
+    menu.panel.hidden=true;menu.control.classList.remove('filter-open');menu.trigger.setAttribute('aria-expanded','false');
+    if(restore)focus(menu.trigger,false);
+    return true;
+  }
+  function focusFilterOption(index){
+    var panel=openFilter.panel,options=openFilter.options,option=options[Math.max(0,Math.min(options.length-1,index))];
+    focus(option,false);
+    var top=option.offsetTop,bottom=top+option.offsetHeight;
+    if(top<panel.scrollTop+8)panel.scrollTop=top-8;
+    else if(bottom>panel.scrollTop+panel.clientHeight-8)panel.scrollTop=bottom-panel.clientHeight+8;
+  }
+  function filterMenuKey(event,key){
+    if(!openFilter)return false;
+    if(key===9){closeFilter(true);return false;}
+    var at=openFilter.options.indexOf(document.activeElement);
+    if(key===38||key===40)focusFilterOption(at+(key===38?-1:1));
+    else if(key===36||key===35)focusFilterOption(key===36?0:openFilter.options.length-1);
+    else if(key===33||key===34||key===427||key===428)focusFilterOption(at+(key===33||key===427?-5:5));
+    else if(key===13||key===32){if(!event.repeat&&at>=0)openFilter.options[at].click();}
+    else if(key!==37&&key!==39)return false;
+    event.preventDefault();return true;
+  }
   function catalog(g) {
-    var route=current,isReleases=route.kind==='releases';header(route.title||'Каталог',isReleases?WePlayCatalog.releasePeriod(route.category):null);
+    var route=current,isReleases=route.kind==='releases',dc=window.WEPLAY_DC_COLLECTION;
+    var service=window.WEPLAY_STREAMING_COLLECTIONS[route.brand];
+    var heading=header(route.title||'Каталог',isReleases?WePlayCatalog.releasePeriod(route.category):null);
+    if(route.brand)brandCollectionPage(heading,route.brand);
     if(isReleases){var sections=WePlayCatalog.releaseSections(),tabs=element('div','library-toolbar release-tabs');route.category=route.category||sections[0].id;route.catalogs=route.catalogs||{};route.data=route.catalogs[route.category]||(route.catalogs[route.category]={items:[],page:0,total:0,more:true,filters:{}});tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Раздел новинок');sections.forEach(function(spec){var selected=route.category===spec.id,b=button(spec.label,'library-tab'+(selected?' selected':''),function(){if(route.category===spec.id)return;route.category=spec.id;navigate(route);},'releases-tab-'+spec.id);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-controls','releases-results');tabs.appendChild(b);});content.appendChild(tabs);}
-    if(!route.data)route.data={items:[],page:0,total:0,more:true,filters:{}};
+    if(!route.data){
+      var bundled=route.category===dc.id?dc.films:service&&route.category===service.id?service.items:null;
+      var items=bundled?WePlayCatalog.dedupe(bundled):[];
+      route.data={items:items,page:0,total:items.length,more:!bundled,filters:{}};
+    }
     var state=route.data, filters=element('div'),results=element('div'),footer=element('div','load-more'),pending=false;if(isReleases){results.id='releases-results';results.setAttribute('role','tabpanel');results.setAttribute('aria-labelledby','releases-tab-'+route.category);}
     content.appendChild(filters);content.appendChild(results);content.appendChild(footer);
+    function showServiceSelection(){
+      if(!service||state.items.length)return false;
+      state.items=WePlayCatalog.dedupe(service.items);state.total=state.items.length;return true;
+    }
     function draw() {
-      if(g!==generation)return;var activeId=document.activeElement&&document.activeElement.id,reuse=imageNodes(results);
-      results.innerHTML='';filters.innerHTML='';filters.appendChild(filterBar(state,draw));
+      if(g!==generation)return;closeFilter(true);var activeId=document.activeElement&&document.activeElement.id,reuse=imageNodes(results);
+      results.innerHTML='';filters.innerHTML='';filters.appendChild(filterBar(state,draw,!!service));
       var found=state.items.filter(function(i){return Object.keys(state.filters).every(function(k){var v=state.filters[k];if(!v)return true;
+        if(k==='type')return WePlayCatalogUnion.kind(i)===v;
         if(k==='rating')return (score(i,'kp_rating')||score(i,'imdb_rating')||0)>=Number(v);
         return xf(i,k).toLowerCase().indexOf(v.toLowerCase())>=0;});});
-      results.appendChild(found.length?gridOf(found,null,reuse):emptyBox(isReleases?WePlayCatalog.releasePeriod(route.category)+' пока не найдены. Смените фильтры или загрузите ещё.':'Смените фильтры или загрузите ещё фильмы.'));
+      results.appendChild(found.length?gridOf(found,null,reuse):emptyBox(isReleases?WePlayCatalog.releasePeriod(route.category)+' пока не найдены. Смените фильтры или загрузите ещё.':'Смените фильтры или загрузите ещё.'));
       footer.innerHTML='';footer.appendChild(element('p','count','Загружено '+state.items.length+(typeof state.total==='number'?' из '+state.total:'')));
       if(state.more)footer.appendChild(button('Загрузить ещё','secondary',loadMore,'load-more'));
       if(activeId)focus(document.getElementById(activeId));
@@ -404,17 +516,26 @@
       if(pending)return Promise.resolve();pending=true;
       var fromFooter=footer.contains(document.activeElement),oldIds=state.items.map(function(i){return String(i.id);});
       footer.setAttribute('aria-busy','true');var more=footer.querySelector('button');if(more){more.style.minWidth=more.offsetWidth+'px';more.textContent='';more.appendChild(WePlayLoading.indicator());more.setAttribute('aria-label','Загружаем фильмы');more.setAttribute('aria-disabled','true');}
-      else{footer.innerHTML='';}
+      else{footer.innerHTML='';if(service)footer.appendChild(WePlayLoading.create('Загружаем каталог'));}
       return news(route.category,state.page+1).then(function(j){if(g!==generation)return j;return WePlayArtwork.prepare(listOf(j),true,false,8).then(function(){return j;});}).then(function(j){
-        if(g!==generation)return;var list=listOf(j),seen={};state.items.forEach(function(i){seen[i.id]=true;});
-        state.items=WePlayCatalog.dedupe(state.items.concat(list));state.page++;
+        if(g!==generation)return;var list=listOf(j),previous=service&&!state.page?service.items:state.items;
+        state.items=WePlayCatalog.dedupe(previous.concat(list));
+        state.page++;
         var pagination=j.data&&j.data.pagination;state.total=pagination?pagination.total:state.items.length;
-        state.more=pagination?state.page<pagination.pages:list.length===60;draw();
+        if(service&&typeof state.total==='number')state.total=Math.max(state.total,state.items.length);
+        state.more=pagination?state.page<pagination.pages:list.length===60;
+        draw();
         diagnostic('catalogReady',route.category+':'+state.items.length);
-        if(state.page>1&&fromFooter){var added=list.filter(function(i){return oldIds.indexOf(String(i.id))<0;}).map(function(i){return document.getElementById('movie-'+i.id);}).filter(Boolean);focus(added[0]||document.getElementById('load-more')||results.querySelector('.focusable'));}
-      }).catch(function(e){if(g===generation){var hadFocus=footer.contains(document.activeElement);footer.innerHTML='';footer.appendChild(element('p','count',e.message));footer.appendChild(button('Повторить','secondary',loadMore,'load-more'));if(hadFocus||!state.items.length)focus(footer.querySelector('.focusable'));}}).finally(function(){pending=false;footer.removeAttribute('aria-busy');});
+        if(fromFooter&&(state.page>1||service&&oldIds.length)){var added=list.filter(function(i){return oldIds.indexOf(String(i.id))<0;}).map(function(i){return document.getElementById('movie-'+i.id);}).filter(Boolean);focus(added[0]||document.getElementById('load-more')||results.querySelector('.focusable'));}
+      }).catch(function(e){if(g===generation){
+        var hadFocus=footer.contains(document.activeElement);
+        if(showServiceSelection())draw();
+        footer.innerHTML='';footer.appendChild(element('p','count',service?'Полный каталог сейчас недоступен.':e.message));
+        footer.appendChild(button('Повторить','secondary',loadMore,'load-more'));if(hadFocus||!state.items.length)focus(footer.querySelector('.focusable'));
+      }}).finally(function(){pending=false;footer.removeAttribute('aria-busy');});
     }
     if(state.items.length){draw();return Promise.resolve();}
+    if(service)return loadMore();
     var loading=pageLoader(isReleases?'Загружаем новинки':'Загружаем каталог');return loadMore().finally(function(){loading.remove();});
   }
   function searchPage(g) {
@@ -506,24 +627,48 @@
     draw();return Promise.resolve();
   }
   function collections(g) {
-    header('Подборки','Истории под настроение');var loading=pageLoader('Загружаем подборки');
+    header('Подборки','Истории под настроение');
+    var grid=element('div','collection-grid'),services=window.WEPLAY_STREAMING_COLLECTIONS,shownBrands=new Set();
+    grid.setAttribute('data-focus-grid','3');content.appendChild(grid);
+    addCollection(window.WEPLAY_DC_COLLECTION);
+    if(!categories.length&&!current.focus)focus(grid.firstElementChild,false);
     return (categories.length?Promise.resolve(categories):api({action:'categories'}).then(function(j){categories=listOf(j);return categories;})).then(function(cats){
-      if(g!==generation)return;loading.remove();var grid=element('div','collection-grid');grid.setAttribute('data-focus-grid','3');
+      if(g!==generation)return;
       var years=WePlayCatalog.yearCollections();cats=years.concat(cats.filter(function(c){return !years.some(function(year){return String(c.id)===year.id||text(c.name).replace(/\s*(?:год|года)\s*$/i,'').trim()===year.name.replace(/\s*год$/,'');});}));
-      cats.filter(function(c){return Number(c.parentid||c.parent_id)===38;}).forEach(function(c){
-        var name=text(c.name),glyph=/мультсериал/i.test(name)?'television-smiley':/мульт/i.test(name)?'smiley':/сериал|netflix|hbo/i.test(name)?'television':/семейн|детск|фантаст/i.test(name)?'sparkle':/наград|лучш|топ|преми/i.test(name)?'stack':'film-slate',b=button('','collection',function(){push({kind:'catalog',category:c.id,title:name});},'collection-'+c.id),top=element('span','collection-top'),symbol=element('span','collection-symbol'),arrow=element('span','collection-arrow');
-        b.setAttribute('aria-label',name);top.setAttribute('aria-hidden','true');
-        var brand=collectionBrand(name);
-        if(brand){
-          symbol.classList.add('collection-brand');if(brand==='dc')symbol.classList.add('collection-brand-square');symbol.setAttribute('data-brand',brand);
-          var logo=element('img','collection-brand-logo');logo.alt='';logo.draggable=false;logo.src=localAsset('assets/brands/'+brand+'.svg');
-          logo.onerror=function(){symbol.classList.remove('collection-brand','collection-brand-square');symbol.removeAttribute('data-brand');symbol.textContent='';symbol.appendChild(icon(glyph,true));};symbol.appendChild(logo);
-        }else symbol.appendChild(icon(glyph,true));
-        arrow.appendChild(icon('caret-right'));top.appendChild(symbol);top.appendChild(arrow);b.appendChild(top);
-        var label=element('span','collection-name'),words=name.split(' ');if(words.length>2){label.appendChild(document.createTextNode(words.slice(0,-2).join(' ')+' '));label.appendChild(element('span','collection-tail',words.slice(-2).join(' ')));}else label.textContent=name;b.appendChild(label);grid.appendChild(b);
-      });
-      content.appendChild(grid.children.length?grid:emptyBox('Подборки пока недоступны. Попробуйте позже или откройте раздел «Фильмы».'));diagnostic('collectionsReady',grid.children.length);
-    }).catch(function(e){if(g===generation){loading.remove();errorBox(e.message,function(){navigate(current);});}});
+      cats.filter(function(c){
+        var name=WePlayCatalogUnion.normal(c.name),brand=collectionBrand(name);
+        return Number(c.parentid||c.parent_id)===38&&!/^(?:фильмы(?: по| вселенной)? )?(?:dc(?: comics| комиксам)?|комиксам dc)$/.test(name)&&
+          (services[brand]||!WePlayCatalog.collectionIsEmpty(c));
+      }).forEach(addCollection);
+      addMissingServices();
+      diagnostic('collectionsReady',grid.children.length);
+    },function(){if(g===generation){addMissingServices();errorBox('Остальные подборки сейчас недоступны.',function(){navigate(current);});}});
+    function addMissingServices(){
+      Object.keys(services).forEach(function(brand){if(!shownBrands.has(brand))addCollection(services[brand]);});
+    }
+    function addCollection(c){
+      var name=text(c.name),brand=collectionBrand(name);
+      if(brand)shownBrands.add(brand);
+      var glyph=/мультсериал/i.test(name)?'television-smiley':/мульт/i.test(name)?'smiley':/сериал|netflix|hbo/i.test(name)?'television':/семейн|детск|фантаст/i.test(name)?'sparkle':/наград|лучш|топ|преми/i.test(name)?'stack':'film-slate',b=button('','collection',function(){push({kind:'catalog',category:c.id,title:name,brand:brand});},'collection-'+c.id),top=element('span','collection-top'),symbol=element('span','collection-symbol'),arrow=element('span','collection-arrow');
+      b.setAttribute('aria-label',name);top.setAttribute('aria-hidden','true');
+      if(brand){
+        symbol.classList.add('collection-brand');if(brand==='dc')symbol.classList.add('collection-brand-square');symbol.setAttribute('data-brand',brand);
+        var logo=element('img','collection-brand-logo');logo.alt='';logo.draggable=false;logo.src=localAsset('assets/brands/'+brand+'.svg');
+        logo.onerror=function(){symbol.classList.remove('collection-brand','collection-brand-square');symbol.removeAttribute('data-brand');symbol.textContent='';symbol.appendChild(icon(glyph,true));};symbol.appendChild(logo);
+      }else symbol.appendChild(icon(glyph,true));
+      arrow.appendChild(icon('caret-right'));top.appendChild(symbol);top.appendChild(arrow);b.appendChild(top);
+      var label=element('span','collection-name'),words=name.split(' ');if(words.length>2){label.appendChild(document.createTextNode(words.slice(0,-2).join(' ')+' '));label.appendChild(element('span','collection-tail',words.slice(-2).join(' ')));}else label.textContent=name;b.appendChild(label);grid.appendChild(b);
+    }
+  }
+  function brandCollectionPage(heading,brand){
+    content.classList.add('branded-collection');content.setAttribute('data-brand',brand);
+    var scene=element('div','collection-scene'),backdrop=element('img');
+    scene.setAttribute('aria-hidden','true');backdrop.alt='';backdrop.draggable=false;
+    backdrop.src=localAsset('assets/brands/'+brand+'-scene.webp');scene.appendChild(backdrop);content.insertBefore(scene,heading);
+    var title=heading.querySelector('h1'),mark=element('span','collection-heading-mark'),logo=element('img','collection-heading-logo');
+    logo.alt=title.textContent;logo.draggable=false;
+    logo.onload=function(){if(title.isConnected){title.textContent='';mark.appendChild(logo);title.appendChild(mark);}};
+    logo.src=localAsset('assets/brands/'+brand+'.svg');
   }
   function collectionBrand(name){
     var brands=[['netflix',/\bnetflix\b|нетфликс/i],['appletv',/\bapple\s*tv\b|эппл\s*тв/i],['hbo',/\bhbo\b/i],['hulu',/\bhulu\b|хулу/i],['marvel',/\bmarvel\b|марвел/i],['dc',/\bdc\b|диси/i]];
@@ -548,7 +693,7 @@
       var restart=detailIconButton('Сначала','arrow-counter-clockwise','secondary',function(){openPlayer(item,null,null,true);},'detail-restart');restart.setAttribute('aria-label','Смотреть сначала');restart.disabled=watch.disabled;restart.hidden=true;actions.appendChild(restart);
       function returnToPlay(){viewport.scrollTop=0;focus(watch.disabled?document.getElementById('detail-back'):watch,false);}
       var fav=detailIconButton(isFavorite(item.id)?'В избранном':'В избранное',isFavorite(item.id)?'check':'plus','secondary detail-favorite',function(){toggleFavorite(item,fav);},'detail-favorite');fav.setAttribute('aria-pressed',String(isFavorite(item.id)));fav.setAttribute('aria-label',isFavorite(item.id)?'Убрать из избранного':'В избранное');actions.appendChild(fav);
-      actions.appendChild(detailIconButton('Подробнее','info','secondary',function(){viewport.scrollTop=about.offsetTop;focus(document.getElementById('detail-about-heading'),false);},'detail-more'));body.appendChild(actions);
+      body.appendChild(actions);
       var resumeInfo=element('div','detail-resume');resumeInfo.id='detail-resume';resumeInfo.hidden=true;var resumeLabel=element('p','detail-resume-label'),resumeTrack=element('div','detail-resume-track'),resumeFill=element('span');resumeTrack.appendChild(resumeFill);resumeTrack.setAttribute('aria-hidden','true');resumeInfo.appendChild(resumeLabel);resumeInfo.appendChild(resumeTrack);body.appendChild(resumeInfo);
       detailProgressUpdate=function(){if(g!==generation||!watch.isConnected)return;item=WePlayCatalog.find(item.id)||item;cache['full-'+route.id]=item;watch.disabled=!xf(item,'film');restart.disabled=watch.disabled;if(availabilityNote)availabilityNote.hidden=!watch.disabled;var record=WePlayProgress.get(item),canResume=WePlayProgress.canResume(record);watch.querySelector('.button-label').textContent=canResume?'Продолжить':'Смотреть';watch.setAttribute('aria-label',canResume?'Продолжить: '+WePlayProgress.label(record):'Смотреть');restart.hidden=!canResume;resumeInfo.hidden=!canResume;resumeLabel.textContent=canResume?WePlayProgress.label(record):'';resumeTrack.hidden=!canResume||!record.duration;resumeFill.style.transform='scaleX('+WePlayProgress.ratio(record)+')';if(!canResume&&document.activeElement===restart)focus(watch,false);updateVoices(canResume?record:null);};
       var availabilityNote=element('p','source-caption','Видео для этого фильма пока недоступно.');availabilityNote.hidden=!!xf(item,'film');body.appendChild(availabilityNote);
@@ -672,8 +817,9 @@
   updateSidebarClock();setInterval(updateSidebarClock,60000);
   document.addEventListener('focusin',function(e){
     if(!exitDialog.hidden&&!exitDialog.contains(e.target)){exitContinue.focus();return;}
+    if(openFilter&&!openFilter.control.contains(e.target))closeFilter(false);
     if(sidebar.contains(e.target))setSidebar(true);
-    else {setSidebar(false);if(content.contains(e.target))lastContentFocus=e.target;}
+    else {setSidebar(false);if(content.contains(e.target))lastContentFocus=openFilter&&openFilter.panel.contains(e.target)?openFilter.trigger:e.target;}
     WePlayFocus.remember(e.target);
   });
   function railFocus(section){
@@ -686,14 +832,14 @@
     if(current.kind==='detail'&&k>=37&&k<=40){var support=document.getElementById('support-open'),watch=document.getElementById('watch');
       if(k===38&&active.id==='watch'){focus(document.getElementById('detail-back'));return true;}
       var seasonGrid=document.getElementById('detail-season-grid'),seasonButtons=seasonGrid&&WePlayFocus.items(seasonGrid),seasonTarget=seasonButtons&&seasonButtons[Math.min(seasonButtons.length-1,seasonGrid._focusIndex||0)]||document.getElementById('detail-seasons-retry');if(seasonTarget&&(!seasonTarget.offsetWidth||seasonTarget.hidden))seasonTarget=null;
-      if(k===40&&active.closest('.detail-content .actions')&&seasonTarget){focus(seasonTarget);return true;}
+      if(k===40&&active.closest('.detail-content .actions')){focus(seasonTarget||document.getElementById('detail-about-heading'));return true;}
       if(active.closest('.detail-season-grid')){var seasonEdge=WePlayFocus.move(k);if(seasonEdge==='up')focus(watch&&!watch.disabled?watch:document.getElementById('detail-back'));else if(seasonEdge==='down')focus(document.getElementById('detail-about-heading'));else if(seasonEdge==='left')openSidebar();return true;}
       if(active.id==='detail-seasons-retry'&&(k===38||k===40)){focus(k===38?(watch&&!watch.disabled?watch:document.getElementById('detail-back')):document.getElementById('detail-about-heading'));return true;}
-      if(k===38&&active.id==='detail-about-heading'&&seasonTarget){focus(seasonTarget);return true;}
+      if(k===38&&active.id==='detail-about-heading'){focus(seasonTarget||(watch&&!watch.disabled?watch:document.getElementById('detail-favorite')));return true;}
       if(active.id==='support-open'){if(k===37)focus(document.getElementById('detail-back'));else if(k===40)focus(watch&&!watch.disabled?watch:document.getElementById('detail-back'));return true;}
       if(active.id==='detail-back'&&k===39){focus(support);return true;}
       if(k===38&&active.closest('.detail-content .actions')){focus(document.getElementById('detail-back'));return true;}
-      if(k===39&&active.id==='detail-more'){focus(support);return true;}
+      if(k===39&&active.id==='detail-favorite'){focus(support);return true;}
     }
     if(k===33||k===34||k===427||k===428){
       var direction=k===33||k===427?-1:1;
@@ -703,13 +849,17 @@
     }
     if(k<37||k>40)return false;
     if(active.tagName==='INPUT'&&k===40){focus(content.querySelector('.movie-card')||content.querySelector('.search-form button'));return true;}
+    if(active.id==='featured-dots'){
+      if(k===37||k===39){active.selectRelative(k===37?-1:1);return true;}
+      if(k===38){focus(document.getElementById('featured-info'));return true;}
+    }
+    if(k===40&&active.closest&&active.closest('.featured-pager')){
+      focus(document.getElementById('featured-dots'));return true;
+    }
     if(rail&&(k===38||k===40)){
       var sections=Array.prototype.slice.call(content.querySelectorAll('.home-section')),at=sections.indexOf(section);
       if(!railFocus(sections[at+(k===38?-1:1)])&&k===38)focus(document.getElementById('featured-open')||document.getElementById('home-menu'));
       return true;
-    }
-    if(section&&!rail&&(k===38||k===40)){
-      if(k===40)railFocus(section);else{var prev=section.previousElementSibling;if(prev&&prev.classList.contains('home-section'))railFocus(prev);else focus(document.getElementById('featured-open'));}return true;
     }
     var edge=WePlayFocus.move(k);
     if(edge==='moved')return true;
@@ -720,12 +870,13 @@
       viewport.scrollTop=viewport.scrollHeight;return true;
     }
     if(active.id==='load-more'&&k===38){var grid=content.querySelector('.grid'),list=grid&&WePlayFocus.items(grid);if(list&&list.length){focus(list[Math.min(list.length-1,grid._focusIndex===undefined?list.length-1:grid._focusIndex)]);return true;}}
-    var group=active.closest&&active.closest('.actions,.featured-pager,.home-topbar,.rail-controls,.search-form,.filters,.load-more,.library-toolbar,.query-list,.detail-topbar,.header-tools');
+    var group=active.closest&&active.closest('.actions,.featured-pager,.home-topbar,.search-form,.filters,.load-more,.library-toolbar,.query-list,.detail-topbar,.header-tools');
     if(group&&(k===37||k===39)){
       var list=Array.prototype.filter.call(group.querySelectorAll('.focusable:not(:disabled)'),function(e){return e.offsetWidth&&e.offsetHeight;}),at=list.indexOf(active),next=list[at+(k===37?-1:1)];
       if(next){focus(next);return true;}
+      if(active.id==='featured-prev'&&k===37){focus(document.getElementById('featured-info'));return true;}
       if(k===37){openSidebar();return true;}
-      if(group.classList.contains('actions')&&current.kind==='home'){focus(document.getElementById('featured-prev'));return true;}
+      if(active.id==='featured-info'){var previous=document.getElementById('featured-prev');if(previous&&previous.offsetWidth)focus(previous);}
       return true;
     }
     if(k===40&&active.closest&&active.closest('.featured'))return railFocus(content.querySelector('.home-section'));
@@ -756,22 +907,15 @@
       if(k===13&&document.activeElement.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();return;}
       return;
     }
+    if(filterMenuKey(e,k))return;
     if(searchEditor&&searchEditor.key(e,k))return;
     var active=document.activeElement,tag=active&&active.tagName;
-    var featuredTarget=k===37&&active.id==='featured-prev'?'featured-info':k===39&&active.id==='featured-info'?'featured-prev':k===37&&active.id==='featured-open'?'nav-0':null;
-    if(featuredTarget){e.preventDefault();if(featuredTarget==='nav-0')openSidebar();else focus(document.getElementById(featuredTarget));return;}
     if(nav.contains(active)){
       if(k===39||k===27||k===10009){e.preventDefault();if(!e.repeat||k===39)leaveSidebar();return;}
       if(k===37){e.preventDefault();return;}
       if(k===38||k===40){e.preventDefault();var next=k===38?active.previousElementSibling:active.nextElementSibling;if(next)focus(next);return;}
     }
     if(tag==='INPUT'&&[27,10009,38,40,33,34,427,428].indexOf(k)<0)return;
-    if(tag==='SELECT'&&selectEditing){
-      if(k===27||k===10009){selectEditing=false;e.preventDefault();return;}
-      if(k===13)selectEditing=false;
-      return;
-    }
-    if(tag==='SELECT'&&k===13){selectEditing=true;return;}
     if(k===10009||k===27){e.preventDefault();if(!e.repeat)back();return;}
     if(contentKey(k)){e.preventDefault();return;}
     if(k>=37&&k<=40){e.preventDefault();spatial(k,content);}
@@ -780,7 +924,9 @@
   document.addEventListener('keyup',function(e){
     if(!overlay.hidden&&exitDialog.hidden&&window.WePlayNativePlayer&&WePlayNativePlayer.releaseSeekKey(e.keyCode||e.which,false))e.preventDefault();
   },true);
-  document.addEventListener('mousedown',function(e){selectEditing=e.target.tagName==='SELECT';});
+  document.addEventListener('click',function(e){
+    if(openFilter&&!openFilter.control.contains(e.target))closeFilter(document.activeElement===document.body||openFilter.panel.contains(document.activeElement));
+  },true);
   navigate(current);diagnostic('boot',navigator.userAgent);
   if(window.WePlayRuntime)WePlayRuntime.ready();
 }());

@@ -13,6 +13,13 @@
 .movie-meta{color:#a0a0a0}
 .movie-card{align-self:start}
 .poster-wrap .ratings-card{position:absolute;top:12px;left:12px;right:12px;margin:0;z-index:1}
+.card-title-logo{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;height:104px;
+  padding:0 16px 16px;visibility:hidden;pointer-events:none}
+.card-title-logo.logo-ready{visibility:visible}
+.card-title-logo::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.92);
+  -webkit-mask-image:linear-gradient(transparent,#000 76%);mask-image:linear-gradient(transparent,#000 76%)}
+.poster-wrap .card-title-logo img{position:relative;display:block;width:auto;height:auto;max-width:78%;max-height:64px;
+  object-fit:contain;filter:drop-shadow(0 1px 5px #000)}
 .ratings{display:flex;align-items:center;flex-wrap:wrap}
 .rating-chip{display:inline-flex;align-items:center;flex-shrink:0;height:36px;background:#181818;border:0;border-radius:999px;padding:4px 8px 4px 4px;white-space:nowrap;margin-right:8px;font-size:18px;line-height:28px}
 .rating-chip:last-child{margin-right:0}
@@ -26,8 +33,22 @@
 .ratings-inline .rating-brand{height:32px;padding:0 8px;font-size:18px;line-height:28px}
 .ratings-inline .rating-value{font-size:24px;line-height:32px}
 .filters{margin:0 0 24px;padding:24px 0 0}
-.filters label{font-size:18px;line-height:28px;color:#929292;margin-right:24px}
-.filters select{min-width:224px;max-width:320px;background:#1f1f1f;border-color:#313131;border-radius:24px;padding:12px 24px}
+.filter-control{position:relative;margin:0 24px 16px 0}
+.filter-label{display:block;margin-bottom:8px;color:#a0a0a0;font-size:18px;line-height:28px}
+.filter-button{display:flex;align-items:center;justify-content:space-between;width:224px;min-height:56px;padding:12px 24px;
+  border:1px solid #313131;border-radius:24px;background:#1f1f1f;color:#f5f5f5;text-align:left;font-size:20px;line-height:28px}
+.filter-button .icon{width:24px;height:24px;margin-left:12px;color:#bcbcbc;transform:rotate(90deg)}
+.filter-value,.filter-option-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter-open{z-index:4}
+.filter-open .filter-button{border-color:#666;background:#272727}
+.filter-open .filter-button .icon{transform:rotate(-90deg)}
+.filter-options{position:absolute;top:calc(100% + 8px);left:0;width:320px;max-height:384px;padding:8px;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #313131;border-radius:24px;background:#181818;box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.filter-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:12px 16px;
+  border:0;border-radius:16px;background:transparent;color:#f5f5f5;text-align:left;font-size:20px;line-height:28px}
+.filter-option .icon{width:24px;height:24px;margin-left:12px}
+.filter-option:focus{background:#f5f5f5;color:#111;box-shadow:none}
+@media(hover:hover) and (pointer:fine){.filter-option:hover:not(:focus){background:#272727}}
 .load-more{margin:48px 0 24px}
 .load-more .count{font-size:18px;line-height:28px;margin-bottom:24px}
 .load-more button{min-width:256px}
@@ -83,6 +104,33 @@
 .collection:focus [data-brand="hulu"] .collection-brand-logo{filter:brightness(.45)}
 .collection:focus .collection-arrow{color:#555}
 @media(hover:hover) and (pointer:fine){.collection:hover:not(:focus){background:#272727}}
+.branded-collection{isolation:isolate}
+.branded-collection[data-brand="dc"]{--collection-accent:#1485ff;--collection-tint:#142f53}
+.branded-collection[data-brand="marvel"]{--collection-accent:#ed1d24}
+.branded-collection[data-brand="netflix"]{--collection-accent:#e50914}
+.branded-collection[data-brand="hulu"]{--collection-accent:#1ce783}
+.branded-collection[data-brand="appletv"]{--collection-accent:#80c8e3}
+.branded-collection[data-brand="hbo"]{--collection-accent:#e1c4a0}
+.branded-collection .page-header{min-height:168px;margin-bottom:24px}
+.branded-collection .page-heading{padding-top:24px}
+.collection-heading-mark{display:inline-flex;align-items:center}
+.collection-heading-logo{display:block;width:auto;height:112px}
+.branded-collection[data-brand="netflix"] .collection-heading-logo,.branded-collection[data-brand="hulu"] .collection-heading-logo,.branded-collection[data-brand="hbo"] .collection-heading-logo{height:88px}
+.branded-collection[data-brand="marvel"] .collection-heading-mark{padding:10px 12px;background:#ed1d24}
+.branded-collection[data-brand="marvel"] .collection-heading-logo{height:88px;filter:brightness(0) invert(1)}
+.collection-scene{position:absolute;z-index:-1;top:-64px;right:-64px;width:78%;height:440px;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%);mask-image:linear-gradient(90deg,transparent 0%,#000 46%)}
+.collection-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 12%;opacity:.78;
+  -webkit-mask-image:linear-gradient(#000 46%,transparent 100%);mask-image:linear-gradient(#000 46%,transparent 100%)}
+.branded-collection[data-brand="dc"] .collection-scene::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--collection-tint);mix-blend-mode:color;
+  -webkit-mask-image:linear-gradient(#000 46%,transparent 100%);mask-image:linear-gradient(#000 46%,transparent 100%)}
+.branded-collection[data-brand="marvel"] .collection-scene img{object-position:center 16%}
+.branded-collection[data-brand="netflix"] .collection-scene img{object-position:center 41%}
+.branded-collection[data-brand="hulu"] .collection-scene img{object-position:center 22%}
+.branded-collection[data-brand="appletv"] .collection-scene img{object-position:center 30%;opacity:.68}
+.branded-collection[data-brand="hbo"] .collection-scene img{object-position:center 20%}
+.branded-collection .filter-label{color:#ccc;text-shadow:0 1px 5px #000}
+.branded-collection .grid .movie-card:focus .poster-wrap{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--collection-accent)}
 .settings-shell{display:flex;align-items:flex-start;margin-top:48px}
 .settings-intro{width:544px;margin-right:80px;padding-top:32px;flex-shrink:0}
 .settings-intro>.icon{width:80px;height:80px;color:#929292;margin-bottom:32px}

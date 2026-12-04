@@ -3,19 +3,20 @@
   'use strict';
   var films=window.WEPLAY_HOLIDAY_FILMS||[],byKey={};
   films.forEach(function(item){byKey[item.key]=item;});
+  // Give dedicated collections and narrower themes priority over the general shelves.
   var groups=[
-    {id:'vibe',title:'Новогодний вайб',caption:'Когда хочется почувствовать праздник',cover:'home1',tone:'red',films:['home1','klaus','holiday','grinch','grinch2000','carol','popper','polar','elf','love','family','chronicles','carnival','irony','gift','sleeping','serendipity','lastchristmas','santa']},
-    {id:'family',title:'Семейные новогодние',caption:'Собраться вместе перед большим экраном',cover:'chronicles',tone:'green',films:['chronicles','home1','home2','klaus','grinch','grinch2000','carol','popper','elf','gift','polar','arthur','hp1','morozko']},
-    {id:'cartoons',title:'Зимние мультфильмы',caption:'Снежные миры и немного волшебства',cover:'klaus',tone:'gold',films:['klaus','grinch','polar','arthur','guardians','frozen','carol','nightmare']},
-    {id:'potter',title:'Гарри Поттер',caption:'Все восемь частей по порядку',cover:'hp1',tone:'green',films:['hp1','hp2','hp3','hp4','hp5','hp6','hp7','hp8']},
+    {id:'potter',title:'Гарри Поттер',caption:'Все восемь частей по порядку',cover:'hp1',tone:'green',films:['hp1','hp2','hp3','hp4','hp5','hp6','hp7','hp8'],
+      description:'Гарри узнаёт, что он волшебник, и поступает в Хогвартс. Там он находит друзей, с которыми ему предстоит остановить Волан-де-Морта.'},
     {id:'home-alone',title:'Один дома',caption:'Два Рождества с Кевином',cover:'home2',tone:'red',films:['home1','home2']},
     {id:'soviet',title:'Советский Новый год',caption:'Кино, с которым встречают праздники',cover:'carnival',tone:'gold',films:['carnival','irony','magicians','morozko','soviet_oldnewyear','soviet_gentlemen','soviet_zigzag','soviet_planet','soviet_masha','soviet_dikanka','soviet_snowqueen','soviet_snowtale','soviet_prostokvashino','soviet_fallensnow','soviet_snowman','soviet_wolf','soviet_nutcracker','soviet_firs','soviet_snowqueen_animation']},
-    {id:'christmas',title:'Рождественские истории',caption:'Чудеса, в которые хочется верить',cover:'polar',tone:'green',films:['polar','carol','klaus','chronicles','arthur','grinch2000','elf','family','nightmare']},
-    {id:'comedy',title:'Новогодние комедии',caption:'Ещё больше поводов улыбнуться',cover:'daddy2',tone:'red',films:['daddy1','daddy2','vacation','kranks','deck','survive','four','coopers']}
+    {id:'cartoons',title:'Зимние мультфильмы',caption:'Снежные миры и немного волшебства',cover:'klaus',tone:'gold',films:['that-christmas','new-year-journey','tokyo-godfathers','klaus','grinch','polar','arthur','guardians','frozen','carol','nightmare']},
+    {id:'family',title:'Семейные новогодние',caption:'Собраться вместе перед большим экраном',cover:'chronicles',tone:'green',films:['silver-skates','chuk-and-gek','boy-called-christmas','8-bit-christmas','chronicles','popper','gift','santa']},
+    {id:'christmas',title:'Рождественские истории',caption:'Чудеса, в которые хочется верить',cover:'spirited',tone:'green',films:['holdovers','spirited','bob-christmas','miracle-34th','grinch2000','lastchristmas']},
+    {id:'vibe',title:'Новогодний вайб',caption:'Когда хочется почувствовать праздник',cover:'new-year-rate',tone:'red',films:['poor-sasha','new-year-rate','kazan-orphan','come-look-at-me','holiday','love','family','sleeping','serendipity']},
+    {id:'comedy',title:'Новогодние комедии',caption:'Ещё больше поводов улыбнуться',cover:'daddy2',tone:'red',films:['daddy1','daddy2','vacation','kranks','deck','survive','four','coopers','elf']}
   ];
-  // Start with the main seasonal shelf at the front of the stack.
-  groups=[groups[3],groups[4],groups[0],groups[1],groups[2],groups[5],groups[6],groups[7]];
   function group(id){return groups.filter(function(value){return value.id===id;})[0]||null;}
+  var deck=['potter','home-alone','vibe','family','cartoons','soviet','christmas','comedy'].map(group);
   function item(key){
     var seed=byKey[key];if(!seed)return null;
     // Let remember() attach the current expanded-source locator, then reuse the canonical record.
@@ -23,13 +24,14 @@
   }
   function items(id){
     var selected=group(id);if(!selected)return[];
-    var keys=selected.films;
-    // Keep this shelf additive even when another holiday collection is expanded later.
-    if(id==='comedy'){var used={};groups.forEach(function(value){if(value.id!=='comedy')value.films.forEach(function(key){used[key]=true;});});keys=keys.filter(function(key){return !used[key];});}
-    return WePlayCatalog.dedupe(keys.map(item).filter(Boolean));
+    var used=Object.create(null);
+    groups.slice(0,groups.indexOf(selected)).forEach(function(value){
+      value.films.forEach(function(key){used[key]=true;});
+    });
+    return WePlayCatalog.dedupe(selected.films.filter(function(key){return !used[key];}).map(item).filter(Boolean));
   }
   function create(options){
-    var el=options.element,button=options.button,icon=options.icon;
+    var el=options.element,button=options.button;
     var section=el('section','home-section holiday-section');section.setAttribute('aria-labelledby','holiday-heading');
     var attachmentOffset=16;
     section.style.setProperty('--holiday-card-attachment',attachmentOffset+'px');
@@ -79,21 +81,21 @@
     copy.appendChild(el('p','eyebrow holiday-eyebrow','Кино под ёлкой'));
     var title=el('h2','','Истории для новогодних вечеров');title.id='holiday-heading';copy.appendChild(title);
     copy.appendChild(el('p','holiday-subtitle','Выберите настроение. Всё остальное подождёт.'));heading.appendChild(copy);
-    var controls=el('div','rail-controls'),rail=el('div','home-rail holiday-deck');rail.id='home-rail-holiday';rail.setAttribute('data-focus-grid','0');rail.setAttribute('aria-label','Новогодние подборки');rail.setAttribute('aria-roledescription','карусель');
+    var rail=el('div','home-rail holiday-deck');rail.id='home-rail-holiday';rail.setAttribute('data-focus-grid','0');rail.setAttribute('aria-label','Новогодние подборки');rail.setAttribute('aria-roledescription','карусель');
     rail._viewportTarget=section;
-    var cards=[],cords=[],arrows=[],position=2,velocity=0,target=2,frame=0,lastFrame=0,measureFrame=0,geometry=null,disposed=false,observer=null,artworkObserver=null,intersecting=false;
+    var cards=[],cords=[],position=2,velocity=0,target=2,frame=0,lastFrame=0,measureFrame=0,geometry=null,disposed=false,observer=null,artworkObserver=null,intersecting=false;
     var sway=0,swayVelocity=0;
     var reduced=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
     function cordPath(className){var path=document.createElementNS(svgNS,'path');path.setAttribute('class',className);hangerSvg.appendChild(path);return path;}
     function measureHangers(){
       measureFrame=0;if(disposed||!section.isConnected)return;
-      geometry={width:section.offsetWidth,height:ornaments.offsetHeight,left:rail.offsetLeft,top:rail.offsetTop-ornaments.offsetTop,deckWidth:rail.offsetWidth,cards:cards.map(function(card){return{top:card.offsetTop};})};
+      geometry={width:section.offsetWidth,height:ornaments.offsetHeight,left:rail.offsetLeft,top:rail.offsetTop-ornaments.offsetTop,deckWidth:rail.offsetWidth,cardWidth:cards[0].offsetWidth,cards:cards.map(function(card){return{top:card.offsetTop};})};
       hangerSvg.setAttribute('viewBox','0 0 '+geometry.width+' '+geometry.height);render();
     }
     function resizeHangers(){if(!disposed&&!measureFrame)measureFrame=requestAnimationFrame(measureHangers);}
     function renderCord(at,x){
       // Share the card's exact pose, so neither end detaches during a redirected spring.
-      var measured=geometry||{width:1920,left:112,top:144,deckWidth:1696},card=measured.cards&&measured.cards[at]||{top:32};
+      var measured=geometry,card=measured.cards[at];
       var center=measured.left+measured.deckWidth/2+x,endX=center,endY=measured.top+card.top+attachmentOffset;
       var startY=branchY(center/measured.width*1760)+8,length=Math.max(0,endY-startY);
       var path='M'+center.toFixed(2)+' '+startY.toFixed(2)+'C'+center.toFixed(2)+' '+(startY+length*.4).toFixed(2)+' '+endX.toFixed(2)+' '+(endY-length*.32).toFixed(2)+' '+endX.toFixed(2)+' '+endY.toFixed(2);
@@ -107,13 +109,18 @@
       card._holidayGlow=url;card.style.setProperty('--holiday-cover','url('+JSON.stringify(url)+')');card.classList.add('holiday-has-glow');
     }
     function artworkLoaded(event){syncGlow(event.target);}
+    function spread(distance){return distance+.8*Math.max(-1,Math.min(1,distance));}
     function render(){
+      if(!geometry)return;
+      var lastIndex=cards.length-1,active=Math.max(0,Math.min(lastIndex,position));
+      var first=spread(-active),last=spread(lastIndex-active),middle=(first+last)/2;
+      // Reserve room beside the deck so the whole spread can shift without clipping the end cards.
+      var available=Math.max(0,geometry.deckWidth-geometry.cardWidth-48),travel=Math.min(64,available/8);
+      var spacing=(available-2*travel)/Math.max(1,last-first);
+      var shift=travel*(1-2*active/Math.max(1,lastIndex));
       cards.forEach(function(card,at){
-        var distance=at-position;
-        var steps=Math.abs(distance);
-        // Show more of the neighbors and tuck distant cards behind them.
-        var offset=Math.min(steps,1)*192+Math.max(0,steps-1)*88;
-        var x=distance<0?-offset:offset;
+        var distance=at-active,steps=Math.abs(distance);
+        var x=(spread(distance)-middle)*spacing+shift;
         var tilt=(sway*(.64+.36*Math.max(0,1-steps))).toFixed(2);
         card.style.transform='translateX('+x.toFixed(2)+'px)'+(Number(tilt)?' rotate('+tilt+'deg)':'');
         card.style.zIndex=String(cards.length-Math.abs(at-target));
@@ -146,22 +153,18 @@
         card.classList.toggle('holiday-selected',distance===0);card.tabIndex=distance===0?0:-1;
         if(distance===0)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');
         // Every exposed card uses the shared artwork loader and its visibility/cache policy.
-        if(!card._holidayObserved){card._holidayObserved=true;WePlayArtwork.observe(card.querySelector('img'),item(groups[at].cover),'preview');}
+        if(!card._holidayObserved){card._holidayObserved=true;WePlayArtwork.observe(card.querySelector('img'),item(deck[at].cover),'preview');}
       });
-      arrows.forEach(function(arrow,at){arrow.setAttribute('aria-disabled',String(at===0?index===0:index===cards.length-1));});
       if(immediate||!section.isConnected||reduced&&reduced.matches){settle();return;}
       render();
       if(changed&&!frame){lastFrame=0;frame=requestAnimationFrame(tick);}
     }
     rail._revealItem=function(card){var at=cards.indexOf(card);if(at>=0)paint(at);};
     rail._prepareFocus=rail._revealItem;
-    rail._restoreIndex=function(index){paint(index,true);};rail._updateControls=function(){paint(rail._focusIndex||0);};
+    rail._restoreIndex=function(index){paint(index,true);};
     rail._page=function(direction){var next=Math.max(0,Math.min(cards.length-1,(rail._focusIndex||0)+direction));options.focus(cards[next]);return true;};
-    [-1,1].forEach(function(direction){
-      var label=direction<0?'Предыдущая новогодняя подборка':'Следующая новогодняя подборка';
-      var arrow=button('','circle-button rail-arrow',function(){rail._page(direction);},direction<0?'holiday-prev':'holiday-next');arrow.appendChild(icon(direction<0?'caret-left':'caret-right'));arrow.setAttribute('aria-label',label);arrow.setAttribute('aria-controls',rail.id);controls.appendChild(arrow);arrows.push(arrow);
-    });heading.appendChild(controls);section.appendChild(heading);
-    groups.forEach(function(value,index){
+    section.appendChild(heading);
+    deck.forEach(function(value,index){
       var card=button('','holiday-card holiday-tone-'+value.tone,function(){options.open(value.id);},'holiday-'+value.id);
       card.setAttribute('aria-label',value.title+'. '+value.caption);
       cords.push({shadow:cordPath('holiday-card-cord-shadow'),rope:cordPath('holiday-card-cord'),thread:cordPath('holiday-card-cord-thread'),knot:cordPath('holiday-card-knot')});
@@ -187,5 +190,5 @@
     section.dispose=function(){if(disposed)return;disposed=true;cancelMotion();if(measureFrame)cancelAnimationFrame(measureFrame);window.removeEventListener('resize',resizeHangers);if(observer)observer.disconnect();if(artworkObserver)artworkObserver.disconnect();rail.removeEventListener('load',artworkLoaded,true);document.removeEventListener('visibilitychange',ambient);if(reduced){if(reduced.removeEventListener)reduced.removeEventListener('change',ambient);else if(reduced.removeListener)reduced.removeListener(ambient);}section.classList.remove('holiday-ambient-running');};
     ambient();return section;
   }
-  window.WePlayHoliday={groups:groups,group:group,items:items,create:create};
+  window.WePlayHoliday={groups:deck,group:group,items:items,create:create};
 }());

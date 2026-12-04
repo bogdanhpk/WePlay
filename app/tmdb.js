@@ -9,7 +9,8 @@
     if(configured){try{if(localStorage.getItem(TOKEN_KEY)!==configured)localStorage.setItem(TOKEN_KEY,configured);}catch(ignore){}return configured;}
     try{return String(localStorage.getItem(TOKEN_KEY)||'').trim();}catch(ignore){return '';}
   }
-  function available(){return !!token()||!!(window.WEPLAY_TMDB_INDEX&&WEPLAY_TMDB_INDEX.entries&&WEPLAY_TMDB_INDEX.entries.length);}
+  function canRequest(){return Date.now()>=pausedUntil&&!!token();}
+  function available(){return canRequest()||!!(window.WEPLAY_TMDB_INDEX&&WEPLAY_TMDB_INDEX.entries&&WEPLAY_TMDB_INDEX.entries.length);}
   function request(path,params,options){
     var secret=token();if(!secret||Date.now()<pausedUntil)return Promise.reject(new Error('TMDB temporarily unavailable'));
     var url=new URL(API+path);Object.keys(params||{}).forEach(function(key){url.searchParams.set(key,String(params[key]));});
@@ -181,5 +182,5 @@
       });
     });
   }
-  window.WePlayTMDB={available:available,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,indexedTitleLogos:indexedTitleLogos,indexedImdb:indexedImdb,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
+  window.WePlayTMDB={available:available,canRequest:canRequest,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,indexedTitleLogos:indexedTitleLogos,indexedImdb:indexedImdb,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
 }());

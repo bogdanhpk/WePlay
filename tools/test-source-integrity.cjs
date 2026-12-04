@@ -10,7 +10,12 @@ function app(store=new Map()){
   calls.push(raw);const u=new URL(raw),provider=Object.keys(origins).find(p=>new URL(origins[p]).hostname===u.hostname);
   if(failed.has(provider))throw Error('Offline fixture source');
   if(u.hostname==='fixture.invalid')return{ok:true,text:async()=>`var opts={hls:"https://fixture.invalid/master.m3u8",audio:{"names":["Дубляж"]}};`};
-  if(u.hostname==='plapi.cdnvideohub.com')return{ok:true,json:async()=>({isSerial:false,items:[{vkId:'expanded',voiceStudio:'Дубляж'}]})};
+  if(u.hostname==='plapi.cdnvideohub.com'){
+   if(u.pathname.endsWith('/with-thumb'))return{ok:true,json:async()=>({thumbUrl:'https://fixture.invalid/still.jpg'})};
+   if(u.pathname.endsWith('/no-thumb'))return{ok:true,json:async()=>({})};
+   const publisher=u.searchParams.get('pub');
+   return{ok:true,json:async()=>({isSerial:false,items:[{vkId:publisher==='fixture-no-thumb'?'no-thumb':publisher==='fixture-thumb'?'with-thumb':'expanded',voiceStudio:'Дубляж'}]})};
+  }
   let r;if(provider==='primary')r=records.get(u.searchParams.get('id'));else{const n=(u.pathname.match(/^\/(\d+)/)||[])[1]||u.searchParams.get('newsid');r=records.get(provider+'-'+n);}
   if(!r)throw Error('Unknown fixture page');return{ok:true,json:async()=>({success:true,data:r}),text:async()=>JSON.stringify({id:r.id})};
  }};c.window=c;vm.createContext(c);
@@ -40,6 +45,15 @@ function app(store=new Map()){
  checks.push('a previously loaded profile without a player is revalidated');
  const expanded=app(),expandedItem={id:'lat-kp-493208',title:'Expanded title',_source:'primary',_kind:'movie',xfields:{year:'2013'}};expanded.catalog.remember(expandedItem);const route=await expanded.catalog.info(expandedItem);assert.equal(route._source,'lat');assert.equal(route._video.titleId,'493208');assert.equal(route.xfields.kinopoisk_id,'493208');
  checks.push('expanded search records recover their exact API identity from the stable ID');
+ const gallery=app(),variantsWithFrames=['pub','lat','vc'].map((source,index)=>{
+  const entry=record(source,'movie','Thumbnail from any catalog',777000);
+  entry._video={publisher:index===2?'fixture-thumb':'fixture-no-thumb',titleId:'777000',aggregator:'kp'};
+  return entry;
+ });
+ const withFrames=gallery.catalog.dedupe(variantsWithFrames)[0];
+ assert.equal(await gallery.catalog.artwork(withFrames),'https://fixture.invalid/still.jpg');
+ assert.equal(gallery.calls.filter(raw=>raw.includes('pub=fixture-no-thumb')).length,1);
+ checks.push('catalog artwork skips empty and duplicate players and uses a thumbnail from another matching source');
  const split=app(),film=record('pub','movie','Corrected identity',++sequence),other={...record('vc','movie','Corrected identity',sequence),xfields:{year:'2026'}};delete film.xfields.kinopoisk_id;const old=split.U.combine([film,other])[0];assert.equal(old._alternatives.length,2);split.U.combine([{id:other.id,title:other.title,_kind:'series',_kindVerified:'series',xfields:{year:'2026'}}]);assert.deepEqual(Array.from(split.U.locators(old),r=>r.id),[film.id]);
  checks.push('old saved groups cannot revive a source separated by verified media-type correction');
  for(const url of ['https://lordfilms.pub/1-fixture.html?token=PRIVATE_AUTH_MARKER','https://user:PRIVATE_AUTH_MARKER@lordfilms.pub/1-fixture.html','https://private.invalid/PRIVATE_AUTH_MARKER','http://127.0.0.1/PRIVATE_AUTH_MARKER']){
