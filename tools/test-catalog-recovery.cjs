@@ -6,11 +6,11 @@ const doc={body:node(''),querySelector:selector=>selector==='h1'?node('Исто�
 const c={URL,URLSearchParams,AbortController,Event,Date,Promise,setTimeout,clearTimeout,console,localStorage:{getItem:()=>null,setItem:()=>{}},document:{getElementById:()=>({addEventListener:()=>{}})},DOMParser:class{parseFromString(){return doc;}},addEventListener:()=>{},dispatchEvent:()=>{},fetch:async raw=>{calls.push(raw);return{ok:true,text:async()=>'<html>catalog</html>'};}};
 c.window=c;vm.createContext(c);
 for(const file of ['network.js','catalog-union.js','seasons.js','audio-tracks.js','native-player.js'])vm.runInContext(fs.readFileSync(path.join(source,file),'utf8'),c);
-c.WePlayWebCatalog={breadcrumbKind:()=>'',originalTitle:()=>'',cleanTitle:s=>s,detail:async(known,s,h)=>{await h.documentAt(known._url,s);return{...known,_detail:true,xfields:{...known.xfields,film:'https://fixture.invalid/embed/movie/91235'}};}};
+c.WePlayWebCatalog={breadcrumbKind:()=>'',originalTitle:()=>'',structured:()=>({}),cleanTitle:s=>s,detail:async(known,s,h)=>{await h.documentAt(known._url,s);return{...known,_detail:true,xfields:{...known.xfields,film:'https://fixture.invalid/embed/movie/91235'}};}};
 vm.runInContext(fs.readFileSync(process.env.WEPLAY_CATALOG_FILE||path.join(source,'catalog.js'),'utf8'),c);
 const catalog=c.WePlayCatalog,checks=[];
 (async()=>{
- for(const [provider,base] of [['lat','https://lordfilm26-kino11.lat'],['sb','https://sb.lordfilm5.pro'],['pub','https://lordfilms.pub'],['vc','https://lordfilm.vc']]){
+ for(const [provider,base] of [['lat','https://lordfilm26-kino40.lat'],['sb','https://sb.lordfilm5.pro'],['pub','https://lordfilms.pub'],['vc','https://lordfilm.vc'],['movie','https://lordfilm.movie']]){
   const record={id:provider+'-1397',title:'История игрушек 5',_source:provider,_kind:'movie',xfields:{year:'2026'}};
   catalog.remember(record);const full=await catalog.info(record,true);
   const expected=base+(provider==='lat'?'/1397':'/index.php?newsid=1397');
@@ -23,5 +23,10 @@ const catalog=c.WePlayCatalog,checks=[];
  checks.push('rendering a compact continue-watching card preserves loaded source and player metadata');
  const invalid={id:'lat-../1397',title:'Invalid',_source:'lat',xfields:{}};catalog.remember(invalid);await assert.rejects(catalog.info(invalid,true));assert.equal(calls.length,before);
  checks.push('invalid source IDs cannot construct a request');
+ const newMedia={id:'movie-33523',title:'Морской бой',_kind:'movie',_url:'https://lordfilm.movie/film/battleship-33523/?session=private',xfields:{year:'2012'}};
+ assert.equal(c.WePlayCatalogUnion.locators(newMedia)[0]._url,'https://lordfilm.movie/film/battleship-33523/');
+ assert.equal(c.WePlayCatalogUnion.locators({...newMedia,_url:'https://lordfilm.movie/film/wrong-33524/'})[0]._url,undefined);
+ assert.equal(c.WePlayCatalogUnion.locators({...newMedia,_url:'https://lordfilm.movie.invalid/film/battleship-33523/'})[0]._url,undefined);
+ checks.push('the new catalog preserves only canonical public locators for the same title');
  console.log(JSON.stringify({result:'PASS',checks,requests:calls.length}));
 })().catch(e=>{console.error(e);process.exit(1);});

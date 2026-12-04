@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const dns = require('dns');
 const URL = require('url').URL;
 const cookies = new Map();
-const catalogHost = /^(?:lord\.kim|(?:sb|sn)\.lordfilm5\.pro|lordfilms\.pub|lordfilm\.vc|lordfilm26-kino\d+\.lat)$/;
+const catalogHost = /^(?:lord\.kim|(?:sb|sn)\.lordfilm5\.pro|lordfilms\.pub|lordfilm\.vc|lordfilm\.movie|lordfilm26-kino\d+\.lat)$/;
 const responseHeaders = ['content-type', 'content-length', 'content-encoding', 'content-range', 'accept-ranges', 'date', 'age'];
 
 function publicAddress(address) {

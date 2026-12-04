@@ -94,5 +94,5 @@
       return items;
     });
   }
-  window.WePlayWebCatalog={present:present,detail:detail,listing:listing,cleanTitle:title,originalTitle:originalTitle,breadcrumbKind:breadcrumbKind};
+  window.WePlayWebCatalog={present:present,detail:detail,listing:listing,cleanTitle:title,originalTitle:originalTitle,breadcrumbKind:breadcrumbKind,structured:structured};
 }());

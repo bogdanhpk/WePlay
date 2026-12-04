@@ -13,11 +13,11 @@ function page(links,films=[],message=''){
   return{body:node(message),querySelector:()=>null,querySelectorAll:selector=>selector==='a[href]'?links:selector==='.item.expand-link'?films:[]};
 }
 const urls=new Map([
-  ['https://sb.lordfilm5.pro/podborki/',page([link('/podborki/filmy-marvel/','Marvel'),link('/podborki/netflix/','Netflix'),link('/podborki/comedy/','Комедия'),link('/podborki/romcom/','Романтические комедии'),link('/podborki/empty/','Пустая подборка')])],
+  ['https://lordfilms.pub/',page([link('/filmy/filmy-marvel/','Marvel'),link('/zarubezhnye-serialy/netflix/','Netflix'),link('/filmy/comedy/','Комедия'),link('/filmy/romcom/','Романтические комедии'),link('/filmy/empty/','Пустая подборка')])],
   ['https://lordfilm.vc/',page([link('/filmy-marvel/','Фильмы Marvel'),link('/serialy-netflix/','Сериалы Netflix'),link('/genres/komedii/','Комедии')])],
   ['https://lordfilm.vc/filmy-marvel/',page([],[film])],
   ['https://lordfilm.vc/serialy-netflix/',page([],[],'Ничего не найдено')],
-  ['https://sb.lordfilm5.pro/podborki/empty/',page([],[],'Ничего не найдено')]
+  ['https://lordfilms.pub/filmy/empty/',page([],[],'Ничего не найдено')]
 ]);
 const context={URL,URLSearchParams,AbortController,Event,Date,Promise,setTimeout,clearTimeout,console,
   localStorage:{getItem:()=>null,setItem:()=>{}},dispatchEvent:()=>{},
