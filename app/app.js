@@ -11,7 +11,7 @@
   var routes = [], current = {kind:'home'}, generation = 0, cache = {}, categories = [];
   var activeSource = 0, playerGeneration = 0, hideTimer;
   var toastTimer, savedFocus, log = [];
-  var pageLoading=null,featuredDispose=null;
+  var pageLoading=null,featuredDispose=null,holidayDispose=null;
   var searchEditor=null;
   var playerLoading=WePlayLoading.create('Загружаем видео');playerLoading.id='player-loading';overlay.appendChild(playerLoading);
   var selectEditing = false;
@@ -100,11 +100,11 @@
       if(selected)b.setAttribute('aria-current','page');nav.appendChild(b);
     });
   }
-  function header(title,caption) {
+  function header(title,caption,toolbar) {
     var h=element('header','page-header'),copy=element('div','page-heading');copy.appendChild(element('h1','',title));
     if(caption&&caption!=='WePlay')copy.appendChild(element('p','page-subtitle',caption));h.appendChild(copy);
     var tools=element('div','header-tools');
-    appendUpdateControl(tools);tools.appendChild(supportControl());h.appendChild(tools);content.appendChild(h);return h;
+    appendUpdateControl(tools);tools.appendChild(supportControl());(toolbar||h).appendChild(tools);content.appendChild(h);return h;
   }
   function appendUpdateControl(host){if(window.WePlayUpdatesUI)host.appendChild(WePlayUpdatesUI.control(function(){setSidebar(false);}));}
   function supportControl(){
@@ -181,7 +181,7 @@
     var states=route.rails||[],saved=states.filter(function(state){return state.id===rail.id;})[0]||(states[index]&&!states[index].id?states[index]:null);if(!saved)return;
     var list=WePlayFocus.items(rail),at=Math.max(0,Math.min(list.length-1,Number(saved.index)||0));
     if(saved.contentId){var canonical=WePlayCatalogUnion.canonical(saved.contentId);list.some(function(card,i){if(WePlayCatalogUnion.canonical(card.getAttribute('data-content-id'))===canonical){at=i;return true;}return false;});}
-    rail.scrollLeft=saved.left||0;rail._focusIndex=at;rail.dispatchEvent(new Event('scroll'));
+    rail.scrollLeft=saved.left||0;rail._focusIndex=at;if(rail._restoreIndex)rail._restoreIndex(at);rail.dispatchEvent(new Event('scroll'));
   }
   function contentTop(node){var top=0;while(node&&node!==viewport){top+=node.offsetTop||0;node=node.offsetParent;}return top;}
   function restorePosition(route){
@@ -199,6 +199,7 @@
     WePlaySupport.close(false);if(window.WePlayUpdatesUI)WePlayUpdatesUI.close(false);detailProgressUpdate=null;
     if(searchEditor){searchEditor.dispose();searchEditor=null;}
     if(featuredDispose){featuredDispose();featuredDispose=null;}
+    if(holidayDispose){holidayDispose();holidayDispose=null;}
     if(pageLoading)pageLoading.remove();
     var previous=content,oldScroll=viewport.scrollTop,wasWide=current.kind==='home'||current.kind==='detail';
     current=route;var g=++generation;viewport.className='route-'+route.kind;stage.classList.toggle('home-screen',route.kind==='home');stage.classList.toggle('detail-screen',route.kind==='detail');
@@ -217,6 +218,7 @@
     else if(route.kind==='catalog'||route.kind==='releases')promise=catalog(g);
     else if(route.kind==='search')promise=searchPage(g);
     else if(route.kind==='collections')promise=collections(g);
+    else if(route.kind==='holiday')promise=holidayPage();
     else if(route.kind==='detail')promise=detail(g);
     else if(route.kind==='favorites')promise=favoritesPage();
     Promise.resolve(promise).then(function(){
@@ -265,6 +267,7 @@
         return Object.assign({},known,{xfields:fields});
       });
       if(continuing.length)content.appendChild(homeRail(continuing,['Продолжить просмотр','continue'],'continue'));
+      var holiday=WePlayHoliday.create({element:element,button:button,icon:icon,focus:focus,viewport:viewport,open:function(id){push({kind:'holiday',holiday:id});}});holidayDispose=holiday.dispose;content.appendChild(holiday);
       rows.forEach(function(items,index){content.appendChild(homeRail(items,specs[index],index));});diagnostic('homeReady',rows.map(function(r){return r.length;}).join(','));
       var releases=WePlayCatalog.releaseSections(),note=WePlayLoading.create('Загружаем новинки');note.classList.add('inline-loading');content.appendChild(note);
       var waitForRows=restore&&((route.focusRail&&!document.getElementById(route.focusRail))||(route.scroll||0)>Math.max(0,viewport.scrollHeight-viewport.clientHeight)+1);
@@ -274,6 +277,13 @@
       });
       if(waitForRows)return releaseTask;
     }).catch(function(e){if(g===generation){loading.remove();errorBox(e.message,function(){navigate(current);});}});
+  }
+  function holidayPage(){
+    var selected=WePlayHoliday.group(current.holiday);
+    var top=element('div','holiday-page-topbar');top.appendChild(iconButton('Назад','arrow-left','secondary holiday-page-back',back,'holiday-back'));content.appendChild(top);
+    header(selected?selected.title:'Новогодние подборки',selected&&selected.caption,top);
+    if(!selected){content.appendChild(emptyBox('Эта подборка больше недоступна. Вернитесь на главную.'));return Promise.resolve();}
+    content.appendChild(gridOf(WePlayHoliday.items(selected.id),'holiday-'+selected.id));return Promise.resolve();
   }
   function homeRail(items,spec,index){
     // History is already deduplicated. Keep its saved artwork alongside the live catalog fields.

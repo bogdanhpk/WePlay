@@ -14,6 +14,7 @@
     info=info||railInfo(rail);first=Math.max(0,Math.min(info.last,first));rail.scrollLeft=first*info.step;return first;
   }
   function pageRail(rail,direction){
+    if(rail._page)return rail._page(direction);
     var info=railInfo(rail);if(!info.list.length)return false;
     rail._focusIndex=scrollRail(rail,info.first+direction*info.count,info);return true;
   }
@@ -21,11 +22,14 @@
     if(!e)return;
     var rail=e.closest('.home-rail'),viewport=e.closest('.native-menu-scroll')||e.closest('.native-menu')||e.closest('.search-results-scroll')||document.getElementById('content');
     if(rail){
+      if(rail._revealItem)rail._revealItem(e);
+      else{
       var info=railInfo(rail),index=info.list.indexOf(e),first=info.first;
       if(index>=0){if(index<first)first=index;else if(index>=first+info.count)first=index-info.count+1;scrollRail(rail,first,info);}
+      }
     }
     if(!viewport||!viewport.contains(e))return;
-    var r=e.getBoundingClientRect(),v=viewport.getBoundingClientRect(),scale=v.width/viewport.offsetWidth||1,padY=32*scale;
+    var r=(rail&&rail._viewportTarget||e).getBoundingClientRect(),v=viewport.getBoundingClientRect(),scale=v.width/viewport.offsetWidth||1,padY=32*scale;
     if(r.top<v.top+padY)viewport.scrollTop+=(r.top-v.top-padY)/scale;
     else if(r.bottom>v.bottom-padY)viewport.scrollTop+=(r.bottom-v.bottom+padY)/scale;
   }
@@ -35,6 +39,7 @@
   }
   function focus(e,scroll){
     if(!e||e.disabled||!e.isConnected)return;
+    var rail=e.closest&&e.closest('.home-rail');if(rail&&rail._prepareFocus)rail._prepareFocus(e);
     try{e.focus({preventScroll:true});}catch(ignore){e.focus();}
     remember(e);if(scroll!==false)reveal(e);
   }
@@ -57,6 +62,7 @@
     var list=items(grid),at=list.indexOf(active),columns=Number(grid.getAttribute('data-focus-grid'))||list.length;
     if(at<0||!list.length)return false;
     var rail=grid.classList.contains('home-rail'),viewport=grid.closest('.native-menu-scroll')||grid.closest('.native-menu')||grid.closest('.search-results-scroll')||document.getElementById('content');
+    if(rail&&grid._page)return grid._page(direction);
     var steps=rail?railInfo(grid).count:columns*Math.max(1,Math.floor((viewport.clientHeight-64)/(active.offsetHeight+32)));
     var desired=grid._focusColumn===undefined?at%columns:grid._focusColumn;
     var row=Math.max(0,Math.min(Math.floor((list.length-1)/columns),Math.floor(at/columns)+steps/columns*direction));

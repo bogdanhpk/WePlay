@@ -1,0 +1,48 @@
+name: Refresh cover and title-logo index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/artwork.yml'
+      - 'tools/refresh-artwork.cjs'
+      - 'tools/build-preview-index.cjs'
+      - 'tools/build-title-logos.cjs'
+      - 'app/holiday-data.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weplay-artwork-index
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch public image metadata using the private TMDB credential
+        env:
+          WEPLAY_TMDB_READ_TOKEN: ${{ secrets.WEPLAY_TMDB_READ_TOKEN }}
+        run: node tools/refresh-artwork.cjs app
+      - name: Check image and logo lookup
+        run: |
+          node tools/test-preview-index.cjs
+          node tools/test-title-logos.cjs
+          node tools/test-holiday.cjs
+      - name: Save updated public image paths
+        run: |
+          if git diff --quiet -- app/tmdb-index.js; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/tmdb-index.js
+          git commit -m 'Refresh public TMDB cover and title-logo paths'
+          git push origin HEAD:main

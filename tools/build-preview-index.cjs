@@ -11,10 +11,9 @@ async function main() {
     return at < 0 ? fallback : args[at + 1];
   };
   const tokenFile = option('--token-file');
-  if (!tokenFile) throw Error('Pass --token-file with a local readToken; never commit that file.');
-  const credentials = JSON.parse(fs.readFileSync(tokenFile, 'utf8'));
-  const token = String(credentials.readToken || '').trim();
-  if (!token) throw Error('Missing readToken');
+  const credentials = tokenFile ? JSON.parse(fs.readFileSync(tokenFile, 'utf8')) : {};
+  const token = String(credentials.readToken || process.env.WEPLAY_TMDB_READ_TOKEN || '').trim();
+  if (!token) throw Error('Set WEPLAY_TMDB_READ_TOKEN or pass --token-file; never commit credentials.');
   const app = path.resolve(option('--source', path.join(__dirname, '../app')));
   const output = path.resolve(option('--out', path.join(app, 'tmdb-index.js')));
   const context = {window: {}};
