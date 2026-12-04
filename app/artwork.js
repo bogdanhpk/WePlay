@@ -405,7 +405,7 @@
     function logos(data){return data?(data.titleLogoCandidates||[]).concat(data.titleLogos||[]):[];}
     var domestic=window.WePlayRussianArtwork?WePlayRussianArtwork.find(identity(entry.item)).map(function(record){return{url:record.titleLogo,language:'ru'};}):[],packaged=WePlayTMDB.indexed(entry.item),imdb=entry.identity.ids.imdb||entry.metadata&&entry.metadata.imdbId||packaged&&packaged.imdbId;
     var fallback=/^tt\d+$/.test(imdb||'')?[{url:'https://images.metahub.space/logo/medium/'+imdb+'/img',language:null}]:[];
-    return WePlayTMDB.rankTitleLogos(domestic.concat(logos(packaged),logos(entry.metadata),fallback));
+    return WePlayTMDB.rankTitleLogos(domestic.concat(logos(packaged),WePlayTMDB.indexedTitleLogos(entry.item),logos(entry.metadata),fallback));
   }
   function titleVisible(entry){
     if(document.hidden||WePlayNetwork.isPlayback())return false;
@@ -442,14 +442,13 @@
       var canvas=document.createElement('canvas'),context,output;
       try{
         canvas.width=frame.width;canvas.height=frame.height;context=canvas.getContext('2d');context.drawImage(frame.image,0,0);
-        var pixels=context.getImageData(0,0,frame.width,frame.height).data,left=frame.width,top=frame.height,right=-1,bottom=-1;
-        // Ignore export noise below 3% opacity; keep dark artwork and outlines.
-        for(var y=0;y<frame.height;y++)for(var x=0;x<frame.width;x++)if(pixels[(y*frame.width+x)*4+3]>=8){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
-        var width=right-left+1,height=bottom-top+1;
-        if(right<left||bottom<top){canvas.width=canvas.height=0;resolve(null);return;}
-        if(width<120||height<16||width===frame.width&&height===frame.height){canvas.width=canvas.height=0;resolve(frame);return;}
-        output=document.createElement('canvas');output.width=width;output.height=height;output.getContext('2d').drawImage(frame.image,left,top,width,height,0,0,width,height);
-        var image=new Image(),data=output.toDataURL('image/png'),finished=false;canvas.width=canvas.height=output.width=output.height=0;
+        var imageData=context.getImageData(0,0,frame.width,frame.height),bounds=WePlayTitleLogo.prepare(imageData.data,frame.width,frame.height);
+        if(!bounds){canvas.width=canvas.height=0;resolve(null);return;}
+        var left=bounds.left,top=bounds.top,width=bounds.width,height=bounds.height;
+        if(width<120||height<16||!bounds.lightened&&width===frame.width&&height===frame.height){canvas.width=canvas.height=0;resolve(frame);return;}
+        if(bounds.lightened)context.putImageData(imageData,0,0);
+        output=document.createElement('canvas');output.width=width;output.height=height;output.getContext('2d').drawImage(canvas,left,top,width,height,0,0,width,height);
+        var image=new Image(),data=output.toDataURL('image/png'),finished=false;if(bounds.lightened)image.setAttribute('data-logo-contrast','light');canvas.width=canvas.height=output.width=output.height=0;
         function finish(ok){if(finished)return;finished=true;clearTimeout(timer);image.onload=image.onerror=null;resolve(ok?{url:frame.url,width:width,height:height,image:image}:frame);}
         var timer=setTimeout(function(){finish(image.complete&&image.naturalWidth>0);},1500);
         image.onload=function(){finish(true);};image.onerror=function(){finish(false);};image.src=data;if(image.complete&&image.naturalWidth)finish(true);
@@ -520,6 +519,7 @@
       if(!original||heading.closest('.slide-leaving')||heading._weplayTitleCandidate===original&&heading.querySelector('.media-title-logo'))return;
       heading._weplayTitleCandidate=original;
       var image=original.isConnected?new Image():original;image.alt=label;image.className='media-title-logo';image.draggable=false;image.setAttribute('data-logo-source',original.getAttribute('data-logo-source')||original.currentSrc||original.src);
+      if(original.hasAttribute('data-logo-contrast'))image.setAttribute('data-logo-contrast',original.getAttribute('data-logo-contrast'));
       function show(){if(!heading.isConnected||heading._weplayTitleCleanup!==binding.cleanup||heading._weplayTitleCandidate!==original||heading.closest('.slide-leaving'))return;heading.textContent='';heading.appendChild(image);heading.classList.add('has-title-logo');}
       image.onerror=function(){if(heading._weplayTitleCandidate===original)delete heading._weplayTitleCandidate;if(!original.isConnected){image=original;show();}};
       if(image===original)show();else{image.onload=show;image.src=original.currentSrc||original.src;if(image.complete&&image.naturalWidth)show();}

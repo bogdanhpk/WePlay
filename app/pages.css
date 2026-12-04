@@ -146,6 +146,7 @@
 .cast-avatar img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;border-radius:inherit}
 .cast-person p{font-size:20px;line-height:28px;margin:16px 0 0;color:#bcbcbc}
 .detail-return-bottom{margin-top:40px}
+.detail-about #detail-about-heading{outline:none}
 .detail-seasons-section{position:relative;padding:24px 80px 48px;background:#000}
 .detail-seasons-section>.section-heading{margin:0 0 16px}
 .detail-seasons-section h2{font-size:30px;line-height:36px;margin:0}

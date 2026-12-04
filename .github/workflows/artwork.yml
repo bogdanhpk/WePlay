@@ -37,6 +37,8 @@ jobs:
         run: |
           node tools/test-preview-index.cjs
           node tools/test-title-logos.cjs
+          node tools/test-title-logo-contrast.cjs
+          node tools/test-build-title-logos.cjs
           node tools/test-holiday.cjs
       - name: Save updated public image paths
         run: |

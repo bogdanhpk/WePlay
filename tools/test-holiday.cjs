@@ -7,7 +7,7 @@ Object.assign(c,c.window);const records=new Map();
 c.WePlayCatalog={remember(item){records.set(item.id,item);c.WePlayCatalogUnion.combine([item]);},find:id=>c.WePlayCatalogUnion.find(id),dedupe:items=>c.WePlayCatalogUnion.combine(items)};
 vm.runInContext(fs.readFileSync(path.join(source,'holiday.js'),'utf8'),c);
 const holiday=c.window.WePlayHoliday,films=c.WEPLAY_HOLIDAY_FILMS;
-assert.equal(holiday.groups.length,8);assert.equal(films.length,56);
+assert.equal(holiday.groups.length,8);assert.equal(films.length,57);
 assert.equal(new Set(films.map(item=>item.id)).size,films.length);
 for(const film of films){
  assert.match(film.id,/^lat-kp-[1-9]\d+$/);assert.equal(film._kind,'movie');assert.equal(film.id,'lat-kp-'+film.xfields.kinopoisk_id);
@@ -22,6 +22,7 @@ assert.ok(comedies.every(id=>!other.has(id)),'Comedies never repeat other holida
 assert.ok(comedies.includes('lat-kp-484428')&&comedies.includes('lat-kp-975249'),'Both Daddy’s Home movies are included');
 assert.equal(holiday.items('potter').length,8);assert.deepEqual(Array.from(holiday.items('potter'),item=>item.xfields.year),['2001','2002','2004','2005','2007','2009','2010','2011']);
 assert.equal(holiday.items('home-alone').length,2);assert.equal(holiday.items('unknown').length,0);
+for(const id of ['vibe','family']){const picks=Array.from(holiday.items(id));for(const kp of ['5056','391755','463577'])assert.ok(picks.some(item=>item.xfields.kinopoisk_id===kp),'Missing Jim Carrey holiday film in '+id+': '+kp);assert.equal(new Set(picks.map(item=>item.id)).size,picks.length,'No duplicate films inside a shelf');}
 const soviet=Array.from(holiday.items('soviet'));
 assert.equal(soviet.length,19);assert.ok(soviet.every(item=>Number(item.xfields.year)<=1991),'Soviet shelf excludes later remakes and post-Soviet films');
 for(const kp of ['43986','44386','45352','252037','45694','42866','256566'])assert.ok(soviet.some(item=>item.xfields.kinopoisk_id===kp),'Missing requested seasonal classic: '+kp);

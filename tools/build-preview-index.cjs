@@ -68,6 +68,8 @@ async function main() {
       row.names = [...new Set([...old.names, ...names])];
       row.ids = {...old.ids, ...row.ids};
       row.frames = [...new Set([...old.frames, frame])].slice(0, 4);
+      if (Array.isArray(old.logoPaths)) row.logoPaths = old.logoPaths;
+      if (Number.isFinite(old.logosCheckedAt)) row.logosCheckedAt = old.logosCheckedAt;
     }
     rows.set(key, row);
   }

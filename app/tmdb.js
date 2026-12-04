@@ -107,6 +107,11 @@
     var entry=matchIndex(item,index.previews);
     return entry?entry.frames.map(function(frame){return image(frame,'original');}).filter(Boolean):[];
   }
+  function indexedTitleLogos(item){
+    var index=window.WEPLAY_TMDB_INDEX;if(!index||index.schema!==1||!Array.isArray(index.previews))return[];
+    var entry=matchIndex(item,index.previews);if(!entry||!Array.isArray(entry.logoPaths))return[];
+    return rankTitleLogos(entry.logoPaths.filter(function(record){return Array.isArray(record)&&/^\/[a-zA-Z0-9]+\.(?:png|svg)$/.test(record[0]||'')&&[null,'ru','en'].indexOf(record[1])>=0;}).map(function(record){return {url:'https://image.tmdb.org/t/p/'+(/\.svg$/.test(record[0])?'original':'w500')+record[0],language:record[1]};}));
+  }
   function artwork(item,refresh,options){
     function api(path,params){return request(path,params,options);}
     var packaged=indexed(item);if(packaged&&(!refresh||!token()))return Promise.resolve(packaged);
@@ -165,5 +170,5 @@
       });
     });
   }
-  window.WePlayTMDB={available:available,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
+  window.WePlayTMDB={available:available,artwork:artwork,indexed:indexed,indexedPreviews:indexedPreviews,indexedTitleLogos:indexedTitleLogos,collectionBackdrop:collectionBackdrop,nextPart:nextPart,titleLogos:titleLogos,titleLogoCandidates:titleLogoCandidates,rankTitleLogos:rankTitleLogos,logoPriority:logoPriority};
 }());

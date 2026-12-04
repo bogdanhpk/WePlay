@@ -4,8 +4,8 @@
   var films=window.WEPLAY_HOLIDAY_FILMS||[],byKey={};
   films.forEach(function(item){byKey[item.key]=item;});
   var groups=[
-    {id:'vibe',title:'Новогодний вайб',caption:'Когда хочется почувствовать праздник',cover:'home1',tone:'red',films:['home1','klaus','holiday','grinch','polar','elf','love','family','chronicles','carnival','irony','gift','sleeping','serendipity','lastchristmas','santa']},
-    {id:'family',title:'Семейные новогодние',caption:'Собраться вместе перед большим экраном',cover:'chronicles',tone:'green',films:['chronicles','home1','home2','klaus','grinch','grinch2000','elf','gift','polar','arthur','hp1','morozko']},
+    {id:'vibe',title:'Новогодний вайб',caption:'Когда хочется почувствовать праздник',cover:'home1',tone:'red',films:['home1','klaus','holiday','grinch','grinch2000','carol','popper','polar','elf','love','family','chronicles','carnival','irony','gift','sleeping','serendipity','lastchristmas','santa']},
+    {id:'family',title:'Семейные новогодние',caption:'Собраться вместе перед большим экраном',cover:'chronicles',tone:'green',films:['chronicles','home1','home2','klaus','grinch','grinch2000','carol','popper','elf','gift','polar','arthur','hp1','morozko']},
     {id:'cartoons',title:'Зимние мультфильмы',caption:'Снежные миры и немного волшебства',cover:'klaus',tone:'gold',films:['klaus','grinch','polar','arthur','guardians','frozen','carol','nightmare']},
     {id:'potter',title:'Гарри Поттер',caption:'Все восемь частей по порядку',cover:'hp1',tone:'green',films:['hp1','hp2','hp3','hp4','hp5','hp6','hp7','hp8']},
     {id:'home-alone',title:'Один дома',caption:'Два Рождества с Кевином',cover:'home2',tone:'red',films:['home1','home2']},
