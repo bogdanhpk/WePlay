@@ -4,7 +4,7 @@
 
 ## 1. Скачайте WePlay и Node.js
 
-- [Скачать установочный пакет WePlay 1.0.95 для LG (.ipk)](https://github.com/bogdanhpk/WePlay/releases/download/tv-1.22.154/app.weplay.tv_1.0.95_all.ipk)
+- [Скачать установочный пакет WePlay 1.0.95 для LG (.ipk)](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.95_all.ipk)
 - Если на компьютере ещё нет Node.js, установите версию LTS. [Скачать Node.js](https://nodejs.org/en/download)
 
 ## 2. Включите Developer Mode на телевизоре
@@ -46,5 +46,5 @@ WePlay откроется на телевизоре. В следующий ра�
 
 IPK **1.0.95** включает новый экран запуска и сетевую службу WePlay. Установите пакет поверх текущего приложения, чтобы сохранить историю и избранное.
 
-[Справка по командам webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide) · [Контрольная сумма пакета](https://github.com/bogdanhpk/WePlay/releases/download/tv-1.22.154/SHA256SUMS.txt)
+[Справка по командам webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide) · [Контрольная сумма пакета](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/SHA256SUMS.txt)
 
