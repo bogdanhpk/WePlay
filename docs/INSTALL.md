@@ -1,10 +1,10 @@
 # Как установить WePlay на Samsung Tizen
 
-Нужен Samsung Smart TV с **Tizen 5.5 или новее** и компьютер в той же домашней сети. Все скачивают один WGT. Если прошивка требует сертификат Samsung с идентификатором телевизора (DUID), этот же файл можно подписать на своём компьютере. После установки компьютер можно выключить. Телевизору понадобится интернет для каталога, видео и обновлений.
+Нужен Samsung Smart TV с **Tizen 5.5 или новее** и компьютер в той же домашней сети. Все скачивают один WGT. Если прошивка требует сертификат Samsung с идентификатором телевизора (DUID), этот же файл можно подписать на своём компьютере. Для ВК Видео на Samsung нужен запущенный сервис WePlay на Mac. Телевизору понадобится интернет для каталога, видео и обновлений.
 
 ## 1. Скачайте WePlay и Tizen Studio
 
-- [Скачать WePlay-Tizen-1.22.154.wgt](https://github.com/bogdanhpk/WePlay/releases/download/tv-1.22.154/WePlay-Tizen-1.22.154.wgt)
+- [Скачать WePlay-Tizen.wgt](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt)
 - [Установить Tizen Studio и расширения Samsung TV](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html)
 
 В **Package Manager → Extension SDK** установите **TV Extensions** и **Samsung Certificate Extension**.
@@ -22,12 +22,12 @@
 
 На телевизоре откройте **Настройки → Сеть → Состояние сети → Настройки IP** и запишите **IP телевизора**. Раздел «Сеть» может находиться в «Общие» или «Подключение».
 
-Откройте терминал в папке, куда скачали `WePlay-Tizen-1.22.154.wgt`. В командах `sdb connect` и `tizen install` замените `192.168.1.50` на **IP телевизора**. Порт `26101` оставьте как есть.
+Откройте терминал в папке, куда скачали `WePlay-Tizen.wgt`. В командах `sdb connect` и `tizen install` замените `192.168.1.50` на **IP телевизора**. Порт `26101` оставьте как есть.
 
 ```sh
 sdb connect 192.168.1.50:26101
 sdb devices
-tizen install -s 192.168.1.50:26101 -n WePlay-Tizen-1.22.154.wgt -- .
+tizen install -s 192.168.1.50:26101 -n WePlay-Tizen.wgt -- .
 ```
 
 После `sdb devices` убедитесь, что напротив адреса телевизора стоит `device`. После установки откройте на телевизоре **Apps → WePlay**. Чтобы закрепить приложение, в меню WePlay выберите **Добавить на главный экран**.
@@ -64,4 +64,4 @@ tizen install -s 192.168.1.50:26101 -n WePlay-Tizen-1.22.154.wgt -- .
 
 При повторной установке используйте тот же авторский сертификат, что и раньше. Чтобы сохранить локальную историю и избранное, оставьте текущую установку на телевизоре, пока разбираетесь с подписью.
 
-[Команды Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html) · [Контрольная сумма пакета](https://github.com/bogdanhpk/WePlay/releases/download/tv-1.22.154/SHA256SUMS.txt)
+[Команды Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html) · [Контрольная сумма пакета](https://github.com/bogdanhpk/WePlay/blob/main/downloads/SHA256SUMS.txt)
