@@ -1,14 +1,14 @@
 # WePlay
 
-Для просмотра фильмов, сериалов и мультфильмов нужен подключённый видеосервис WePlay. На Samsung и LG введите адрес сервиса и код в боковом меню **Настройки**. Android TV также может найти Mac в домашней сети.
+Откройте фильм или серию и нажмите **Смотреть**. WePlay подключится к видеосервису автоматически. Сохранённые подключения продолжат работать.
 
 ## Скачать
 
 | Платформа | Установщик | Инструкция |
 | --- | --- | --- |
-| Samsung Tizen | [WePlay-Tizen.wgt 1.22.187](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
-| LG webOS | [app.weplay.tv_1.0.101_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.101_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
-| Android TV и Google TV | [WePlay-AndroidTV-1.0.115.apk](downloads/WePlay-AndroidTV-1.0.115.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
+| Samsung Tizen | [WePlay-Tizen.wgt 1.22.188](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
+| LG webOS | [app.weplay.tv_1.0.102_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.102_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
+| Android TV и Google TV | [WePlay-AndroidTV-1.0.116.apk](downloads/WePlay-AndroidTV-1.0.116.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
 
 [Выпуск на GitHub](https://github.com/bogdanhpk/WePlay/releases/latest)
 
