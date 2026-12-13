@@ -1,4 +1,4 @@
 {
-  "signed": "{\"schema\":1,\"app\":\"app.weplay.tv\",\"channel\":\"stable\",\"version\":\"1.0.107\",\"sequence\":100000107,\"minShell\":1,\"createdAt\":\"2026-12-13T18:15:04.939Z\",\"payload\":{\"path\":\"releases/1.0.107/bundle.json\",\"sha256\":\"128d0d68ae6b0093911658b5aed9a297da473b94ec7f2b259a69f92f89abbbe1\",\"bytes\":6086170}}",
-  "signature": "0bE7FCsQUhoop6pcxeq+vkEJ2PifkJe6+U+ZH4MSV8EAMDz9Mvx1br/n/Ep9B5hNopbkZhm8FqErJV0iCiEJvQ=="
+  "signed": "{\"schema\":1,\"app\":\"app.weplay.tv\",\"channel\":\"stable\",\"version\":\"1.0.108\",\"sequence\":100000108,\"minShell\":1,\"createdAt\":\"2026-12-13T18:23:58.607Z\",\"payload\":{\"path\":\"releases/1.0.108/bundle.json\",\"sha256\":\"472dcfa29a245e6b0145ab0c16ff322b46c915a556302b4fa1b0487093fa2eac\",\"bytes\":6086080}}",
+  "signature": "0x0dZGPS5BzShuA58+XSgOyLGFclYWLrN9/438/H2p87Pu6eTHEa3rAPgpjuoptq5kGpZrhXAt3ogqAB1xWfNQ=="
 }

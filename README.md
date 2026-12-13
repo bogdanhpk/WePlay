@@ -6,9 +6,9 @@
 
 | Платформа | Установщик | Инструкция |
 | --- | --- | --- |
-| Samsung Tizen | [WePlay-Tizen.wgt 1.22.193](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
-| LG webOS | [app.weplay.tv_1.0.107_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.107_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
-| Android TV и Google TV | [WePlay-AndroidTV-1.0.121.apk](downloads/WePlay-AndroidTV-1.0.121.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
+| Samsung Tizen | [WePlay-Tizen.wgt 1.22.194](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
+| LG webOS | [app.weplay.tv_1.0.108_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_1.0.108_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
+| Android TV и Google TV | [WePlay-AndroidTV-1.0.122.apk](downloads/WePlay-AndroidTV-1.0.122.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
 
 [Выпуск на GitHub](https://github.com/bogdanhpk/WePlay/releases/latest)
 
