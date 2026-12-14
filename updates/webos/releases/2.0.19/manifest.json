@@ -1,0 +1,4 @@
+{
+  "signed": "{\"schema\":1,\"app\":\"app.weplay.tv\",\"channel\":\"stable\",\"version\":\"2.0.19\",\"sequence\":200000019,\"minShell\":1,\"createdAt\":\"2026-12-14T08:56:07.791Z\",\"payload\":{\"path\":\"releases/2.0.19/bundle.json\",\"sha256\":\"f406c8477e4cd9409536ea8252fe2dfab225aca9cf7a8ae76217b086c250be36\",\"bytes\":6145510}}",
+  "signature": "yWVeeAHpcTQqBOJBtySYPbPSext3VjNNIkoc9nxnTiQyWxRrBz1HdWIBAjlbdnRg2W5SfOPH4jXs1FjqYRRwNg=="
+}
