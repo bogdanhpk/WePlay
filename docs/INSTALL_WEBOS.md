@@ -4,7 +4,7 @@
 
 ## 1. Скачайте WePlay и Node.js
 
-- [Скачать установочный пакет WePlay 2.0.52 для LG (.ipk)](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.52_all.ipk)
+- [Скачать установочный пакет WePlay 2.0.53 для LG (.ipk)](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.53_all.ipk)
 - Если на компьютере ещё нет Node.js, установите версию LTS. [Скачать Node.js](https://nodejs.org/en/download)
 
 ## 2. Включите Developer Mode на телевизоре
@@ -28,7 +28,7 @@ ares-novacom --device lg --getkey
 Когда терминал попросит `passphrase`, введите код с экрана телевизора. Регистр букв важен. Затем выполните ещё две команды.
 
 ```sh
-ares-install --device lg app.weplay.tv_2.0.52_all.ipk
+ares-install --device lg app.weplay.tv_2.0.53_all.ipk
 ares-launch --device lg app.weplay.tv
 ```
 
@@ -52,7 +52,7 @@ WePlay откроется на телевизоре. В следующий ра�
 
 Пакеты **1.0.3 и новее** поддерживают обновления из приложения. Когда рядом с **Поддержать** появится **Доступна новая версия**, нажмите её и выберите **Обновить сейчас**. WePlay перезапустится и сохранит историю и избранное.
 
-При обновлении с версии ниже **1.0.96** установите IPK **2.0.52**, чтобы обновить сетевую службу WePlay. Установите пакет поверх текущего приложения, чтобы сохранить историю и избранное.
+При обновлении с версии ниже **1.0.96** установите IPK **2.0.53**, чтобы обновить сетевую службу WePlay. Установите пакет поверх текущего приложения, чтобы сохранить историю и избранное.
 
 [Справка по командам webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-dev-guide) · [Контрольная сумма пакета](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/SHA256SUMS.txt)
 
