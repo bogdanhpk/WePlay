@@ -2,13 +2,15 @@
 
 Откройте фильм или серию и нажмите **Смотреть**. WePlay подключится к видеосервису автоматически. Сохранённые подключения продолжат работать.
 
+[Посмотреть шоурил WePlay](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4) · 20 секунд · Full HD · без звука
+
 ## Скачать
 
 | Платформа | Установщик | Инструкция |
 | --- | --- | --- |
-| Samsung Tizen | [WePlay-Tizen.wgt 2.0.72](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
-| LG webOS | [app.weplay.tv_2.0.72_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.72_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
-| Android TV и Google TV | [WePlay-AndroidTV-2.0.72.apk](downloads/WePlay-AndroidTV-2.0.72.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
+| Samsung Tizen | [WePlay-Tizen.wgt 2.0.73](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
+| LG webOS | [app.weplay.tv_2.0.73_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.73_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
+| Android TV и Google TV | [WePlay-AndroidTV-2.0.73.apk](downloads/WePlay-AndroidTV-2.0.73.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
 
 [Выпуск на GitHub](https://github.com/bogdanhpk/WePlay/releases/latest)
 
