@@ -1,4 +1,4 @@
 {
-  "signed": "{\"schema\":1,\"app\":\"LordKim001.LordTV\",\"channel\":\"stable\",\"version\":\"2.0.68\",\"sequence\":200000068,\"minShell\":1,\"createdAt\":\"2026-12-20T17:38:52.871Z\",\"payload\":{\"path\":\"releases/2.0.68/bundle.json\",\"sha256\":\"1e4da12ae2a0129ec4032e50f7d069f078cdf2e1060b25c601dd957b5b942bdb\",\"bytes\":6240124}}",
-  "signature": "qb8PlEzddhV17n32mqnJb66ZY2tcGy7zgYwRJJg6jikYLxYqXXA0bcx0Wvqf83hSxEjfQOUKeN0h9BAQxLHACA=="
+  "signed": "{\"schema\":1,\"app\":\"LordKim001.LordTV\",\"channel\":\"stable\",\"version\":\"2.0.69\",\"sequence\":200000069,\"minShell\":1,\"createdAt\":\"2026-12-20T17:45:59.707Z\",\"payload\":{\"path\":\"releases/2.0.69/bundle.json\",\"sha256\":\"839d0b1cee3d226d62221229296ce6cffa077fd1d110365e013ed66c9f862393\",\"bytes\":6241571}}",
+  "signature": "7YUySwOYUdCIz7ER/9cZ04GOJz/B/EsM44ncCHlIEZcPnfOCfiLZLJk7QbdSrsnZGAbh5mstGPKdRXyjOLGHlg=="
 }
