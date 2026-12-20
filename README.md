@@ -1,8 +1,15 @@
 # WePlay
 
-Откройте фильм или серию и нажмите **Смотреть**. WePlay подключится к видеосервису автоматически. Сохранённые подключения продолжат работать.
+<a href="https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/WePlay-Showreel-still.webp">
+    <img src="media/WePlay-Showreel.webp" width="100%" alt="Шоурил WePlay — от главного экрана и выбора серии до просмотра и рекомендаций">
+  </picture>
+</a>
 
-[Посмотреть шоурил WePlay](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4) · 20 секунд · Full HD · без звука
+[Скачать шоурил в Full HD](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4) · 20 секунд · без звука
+
+Откройте фильм или серию и нажмите **Смотреть**. WePlay подключится к видеосервису автоматически. Сохранённые подключения продолжат работать.
 
 ## Скачать
 
