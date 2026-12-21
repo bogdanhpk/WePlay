@@ -1,9 +1,9 @@
 # WePlay
 
-<a href="https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4">
+<a href="https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4?v=2.0.85">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="media/WePlay-Showreel-still.webp">
-    <img src="media/WePlay-Showreel.webp" width="100%" alt="Шоурил WePlay — Дюна: Часть вторая, Дикий робот и рекомендации в плеере">
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/WePlay-Showreel-still.webp?v=2.0.85">
+    <img src="media/WePlay-Showreel.webp?v=2.0.85" width="100%" alt="Шоурил WePlay — Дюна: Часть вторая, Дикий робот и рекомендации в плеере">
   </picture>
 </a>
 
@@ -13,9 +13,9 @@
 
 | Платформа | Установщик | Инструкция |
 | --- | --- | --- |
-| Samsung Tizen | [WePlay-Tizen.wgt 2.0.84](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
-| LG webOS | [app.weplay.tv_2.0.84_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.84_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
-| Android TV и Google TV | [WePlay-AndroidTV-2.0.84.apk](downloads/WePlay-AndroidTV-2.0.84.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
+| Samsung Tizen | [WePlay-Tizen.wgt 2.0.85](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/WePlay-Tizen.wgt) | [Установка на Samsung](docs/INSTALL.md) |
+| LG webOS | [app.weplay.tv_2.0.85_all.ipk](https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/downloads/app.weplay.tv_2.0.85_all.ipk) | [Установка на LG](docs/INSTALL_WEBOS.md) |
+| Android TV и Google TV | [WePlay-AndroidTV-2.0.85.apk](downloads/WePlay-AndroidTV-2.0.85.apk) | [Установка на Android TV и Google TV](docs/INSTALL_ANDROID_TV.md) |
 
 [Выпуск на GitHub](https://github.com/bogdanhpk/WePlay/releases/latest)
 
