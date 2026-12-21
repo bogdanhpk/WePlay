@@ -2,13 +2,13 @@
   "schema": 1,
   "platform": "android-tv",
   "packageName": "app.weplay.tv",
-  "versionCode": 206,
-  "versionName": "2.0.81",
+  "versionCode": 207,
+  "versionName": "2.0.83",
   "minSdk": 26,
   "apk": {
-    "url": "https://raw.githubusercontent.com/bogdanhpk/WePlay/main/downloads/WePlay-AndroidTV-2.0.81.apk",
-    "size": 17351712,
-    "sha256": "9a7c5f6171fb18d1c929725b79b4892c11b3223ed12d9c715a8b9fa161269677",
+    "url": "https://raw.githubusercontent.com/bogdanhpk/WePlay/main/downloads/WePlay-AndroidTV-2.0.83.apk",
+    "size": 17290272,
+    "sha256": "f125a873467427ab03aef3ecf611abf3dee71e07113c819223dbc8ae1d984bb2",
     "certificateSha256": "b239c92867f43ff2cd3cbb00af7f8e31c3eef2d4d162f2fa8b1fec1c002e8418"
   }
 }
