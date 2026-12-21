@@ -1,4 +1,4 @@
-a58a8138682be2ba93b32d10e00fabc2e08113cd52fc481c863dc55e83685b94  WePlay-Tizen.wgt
+99e69a1a19ede46d33b176b7b305d4d117fcbc300a69cdd3404c78c09dbff2bd  WePlay-Tizen.wgt
 2a353e389bef089076448ed91f2285c8caf02a905fbee30b1154dc4adace68e5  WePlay-AndroidTV-1.0.0.apk
 1a3154c33aad8ae2ff04473ede2fdc9e130fb4bbd6e4fd30ebe5ff0842ab1a0a  WePlay-AndroidTV-1.0.1.apk
 507bd3a6338a938ca29881e4fda08ac2e999cd239d66ad8dfe3f793b1bb46719  WePlay-AndroidTV-1.0.2.apk
@@ -318,3 +318,5 @@ a9c63930acca7b8b55adbfe645c2f29e2d72ce549bfa3333a7ddf63f8f1d0864  WePlay-Android
 5cd94ea610803f15948f8c11a1f81aeb7428de47a5df7d3be49afa658dac60d9  WePlay-AndroidTV-2.0.76.apk
 fd6e98262ef0be27f512c1d20995c6453227501d42a53e9e8c9dfe8f6dbea3bb  app.weplay.tv_2.0.77_all.ipk
 6415089b9aa00cd7c4d2cd88cd6942ab76b1a209d0f56fa455cc13f0038a4974  WePlay-AndroidTV-2.0.77.apk
+0119bee5c461709b1c6751ab3d4c70fdf70d17a89d308c46afe8615330757e60  app.weplay.tv_2.0.78_all.ipk
+97b7b19b273878bde0f05067ae0352e38d32622281d15c17def5b68344821229  WePlay-AndroidTV-2.0.78.apk
