@@ -1,0 +1,4 @@
+{
+  "signed": "{\"schema\":1,\"app\":\"LordKim001.LordTV\",\"channel\":\"stable\",\"version\":\"2.0.91\",\"sequence\":200000091,\"minShell\":1,\"createdAt\":\"2026-12-21T16:14:02.459Z\",\"payload\":{\"path\":\"releases/2.0.91/bundle.json\",\"sha256\":\"fc48c2ef8b978929256bf0019f5853c1cefbcf3865e62cc166e73c6fcac31653\",\"bytes\":6284287}}",
+  "signature": "M9dff9Wfq8T6FGd/bZLxjYGwbGqa/AfzwtzJcO1p45JOJCiBo+T1qhrBzGPh/V2/vrBAwlbHcufs9EdpdAEZ9w=="
+}
