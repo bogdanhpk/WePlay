@@ -3,7 +3,7 @@
 <a href="https://github.com/bogdanhpk/WePlay/raw/refs/heads/main/media/WePlay-Showreel.mp4">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/WePlay-Showreel-still.webp">
-    <img src="media/WePlay-Showreel.webp" width="100%" alt="Шоурил WePlay — от главного экрана и выбора серии до просмотра и рекомендаций">
+    <img src="media/WePlay-Showreel.webp" width="100%" alt="Шоурил WePlay — Дюна: Часть вторая, Дикий робот и рекомендации в плеере">
   </picture>
 </a>
 
