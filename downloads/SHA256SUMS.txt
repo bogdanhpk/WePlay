@@ -418,3 +418,4 @@ a4685706f3ca4aef44a3c42c0b2f7bb935fd1ecda7551c6131b9e23c3d0f6e27  app.weplay.tv_
 192ee1f1fdac404da6246dd531070f10fdb9ee9d2a272926e9dde9dd1f6c65a4  WePlay-AndroidTV-2.0.127.apk
 003e34c5d911b3c59f9bbb581d5d429fac57960a174c8f096e05eadad70cd8da  app.weplay.tv_2.0.128_all.ipk
 7fd2431f149d82a49f67b08967ddc457facc62d9eec31abc40e9857a1e24cf4e  WePlay-AndroidTV-2.0.128.apk
+827fdec729abe614c314abe7864cbec976b337af127bc192d88d44332e255524  app.weplay.tv_2.0.129_all.ipk
